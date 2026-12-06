@@ -1,0 +1,54 @@
+@use "sass:string";
+@use "../abstracts" as *;
+
+// <span class="sb-brand-logo">
+//   <span class="sb-brand-logo__mark"></span>
+//   <span class="sb-brand-logo__name">Tidewell Health</span>
+// </span>
+//
+// The mark is the theme's --sb-brand-mark used as a mask and filled with
+// primary, so it follows the preset and the mode and keeps primary's 3:1
+// shape contrast. An EMPTY name span shows the theme's --sb-brand-name, so one
+// markup serves every plan; children win when given.
+//
+// A preset with no brand emits neither token: the mark falls back to an empty
+// SVG (nothing painted, the box still holds its place) and the name to "".
+
+$-no-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E");
+
+.sb-brand-logo {
+  --size: 1.75em;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  color: clr(text);
+  font-family: font(display);
+  font-weight: fw(semibold);
+  letter-spacing: ls(tight);
+  line-height: lh(tight);
+  white-space: nowrap;
+
+  &__mark {
+    flex-shrink: 0;
+    inline-size: var(--size);
+    block-size: var(--size);
+    background-color: clr(primary);
+    mask: brand(mark, $-no-mark) center / contain no-repeat;
+
+    // Forced colours repaint backgrounds to Canvas, which would erase a mask
+    // filled by background-color: paint it as text instead.
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+
+  &__name:empty::before {
+    content: brand(name, string.unquote('""'));
+  }
+
+  &--sm { font-size: fs(sm); }
+  &--lg { font-size: fs(xl); }
+  &--xl { font-size: fs("2xl"); }
+}

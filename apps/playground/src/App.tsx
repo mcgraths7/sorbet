@@ -30,10 +30,13 @@ import {
 } from "@sorbet/component-library/organisms";
 import { AppShell, AppShellHeader, AppShellMain, AppShellSidebar } from "@sorbet/component-library/templates";
 import forestTheme from "@sorbet/design-system/themes/forest.css?url";
+import kestrelTheme from "@sorbet/design-system/themes/kestrel.css?url";
+import larkspurTheme from "@sorbet/design-system/themes/larkspur.css?url";
 import midnightTheme from "@sorbet/design-system/themes/midnight.css?url";
 import noirTheme from "@sorbet/design-system/themes/noir.css?url";
 import oceanTheme from "@sorbet/design-system/themes/ocean.css?url";
 import sorbetTheme from "@sorbet/design-system/themes/sorbet.css?url";
+import tidewellTheme from "@sorbet/design-system/themes/tidewell.css?url";
 import { Fragment, useEffect, useState } from "react";
 
 import { CONTRAST_CHECKS } from "./contrast-checks.ts";
@@ -45,6 +48,9 @@ const THEMES = [
   { name: "forest", label: "Forest — organic", url: forestTheme },
   { name: "noir", label: "Noir — monochrome", url: noirTheme },
   { name: "midnight", label: "Midnight — electric", url: midnightTheme },
+  { name: "tidewell", label: "Tidewell Health — plan", url: tidewellTheme },
+  { name: "kestrel", label: "Kestrel Health — plan", url: kestrelTheme },
+  { name: "larkspur", label: "Larkspur Health — plan", url: larkspurTheme },
 ];
 
 /** Section order down the page; each id doubles as the nav/sidebar anchor. */

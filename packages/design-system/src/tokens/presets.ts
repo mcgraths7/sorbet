@@ -8,6 +8,7 @@ import { chartThemes } from "./charts.ts";
 import { ramps } from "./ramps.ts";
 import { buildMode, type Mode, type SemanticColors, type SemanticRecipe } from "./semantics.ts";
 
+import type { Brand } from "./brand.ts";
 import type { Hex } from "./color.ts";
 import type { ContractName } from "./contracts.ts";
 import type { RadiusStyle } from "./scales.ts";
@@ -28,6 +29,12 @@ export interface Preset {
    * type alone stops nothing, because the tools run without type-checking.
    */
   contract: Record<Mode, ContractName>;
+  /**
+   * Optional logo: emitted as --sb-brand-name / --sb-brand-mark and drawn by
+   * .sb-brand-logo. The mark is generated from `seed` (default: the name)
+   * unless a real `svg` is given. See brand.ts.
+   */
+  brand?: Brand;
 }
 
 const SANS = "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif";
@@ -159,6 +166,68 @@ export const presets = {
       charts: chartThemes.midnight,
       secondary: ramps.fuchsia,
       accent: ramps.cyan,
+      ...STATUS,
+    }),
+  },
+  // Three fictional health plans, built from ocean (corporate sans, soft
+  // radius, pure surfaces) so a member portal can cycle between them.
+  tidewell: {
+    name: "tidewell",
+    label: "Tidewell Health",
+    tagline: "Fictional health plan: steady tide blue and sea glass, with a warm sunrise accent.",
+    defaultMode: "light",
+    radiusStyle: "soft",
+    fonts: { sans: SANS, display: SANS, mono: MONO },
+    shadowTint: ramps.slate[950],
+    brand: { name: "Tidewell Health" },
+    contract: { light: "wcag-aa", dark: "wcag-aa" },
+    colors: build({
+      neutral: ramps.slate,
+      primary: ramps.tide,
+      charts: chartThemes.tidewell,
+      secondary: ramps.seaglass,
+      accent: ramps.sunrise,
+      pureSurfaces: true,
+      ...STATUS,
+    }),
+  },
+  kestrel: {
+    name: "kestrel",
+    label: "Kestrel Health",
+    tagline: "Fictional health plan: evergreen and harbor navy with a goldenrod accent.",
+    defaultMode: "light",
+    radiusStyle: "soft",
+    fonts: { sans: SANS, display: SANS, mono: MONO },
+    shadowTint: ramps.gray[950],
+    brand: { name: "Kestrel Health" },
+    contract: { light: "wcag-aa", dark: "wcag-aa" },
+    colors: build({
+      neutral: ramps.gray,
+      primary: ramps.evergreen,
+      charts: chartThemes.kestrel,
+      secondary: ramps.harbor,
+      accent: ramps.goldenrod,
+      pureSurfaces: true,
+      ...STATUS,
+    }),
+  },
+  larkspur: {
+    name: "larkspur",
+    label: "Larkspur Health",
+    tagline: "Fictional health plan: deep plum and lagoon teal with an apricot accent.",
+    defaultMode: "light",
+    radiusStyle: "soft",
+    fonts: { sans: SANS, display: SANS, mono: MONO },
+    shadowTint: ramps.mauve[950],
+    brand: { name: "Larkspur Health" },
+    contract: { light: "wcag-aa", dark: "wcag-aa" },
+    colors: build({
+      neutral: ramps.mauve,
+      primary: ramps.plum,
+      charts: chartThemes.larkspur,
+      secondary: ramps.lagoon,
+      accent: ramps.apricot,
+      pureSurfaces: true,
       ...STATUS,
     }),
   },

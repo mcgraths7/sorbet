@@ -87,6 +87,17 @@ const specs = {
   bubblegum: { hue: 355, chroma: 0.24, drift: -4 },
   limeade: { hue: 135, chroma: 0.22, drift: -6 },
   grapesoda: { hue: 305, chroma: 0.24 },
+  // Three fictional health plans (tidewell, kestrel, larkspur), each with its
+  // own ramps for the same reason: no plan can re-pick another's colours.
+  tide: { hue: 238, chroma: 0.135, drift: 4 },
+  seaglass: { hue: 192, chroma: 0.1 },
+  sunrise: { hue: 62, chroma: 0.15, drift: -6 },
+  evergreen: { hue: 162, chroma: 0.12, drift: 4 },
+  harbor: { hue: 252, chroma: 0.11 },
+  goldenrod: { hue: 84, chroma: 0.15, drift: -8 },
+  plum: { hue: 340, chroma: 0.15, drift: -4 },
+  lagoon: { hue: 202, chroma: 0.11 },
+  apricot: { hue: 52, chroma: 0.15, drift: -4 },
   // neutrals (tinted grays)
   gray: { hue: 260, chroma: 0.008 },
   slate: { hue: 257, chroma: 0.024 },

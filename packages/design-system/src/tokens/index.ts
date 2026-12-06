@@ -14,3 +14,5 @@ export type { Failure, Measurement, Rule, Tally } from "./rules.ts";
 export { chartThemes, chartColors, chartMuted } from "./charts.ts";
 export type { ChartSlot, ChartTheme } from "./charts.ts";
 export { themeCss, generatedScss, manifest } from "./emit.ts";
+export { BRAND_TOKENS, brandSvg, brandTokens, generateMark, markRecipe, svgUrl, FRAMES, MOTIFS } from "./brand.ts";
+export type { Brand, Frame, MarkRecipe, Motif } from "./brand.ts";

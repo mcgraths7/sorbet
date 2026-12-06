@@ -508,8 +508,8 @@ try {
   });
 
   // ── M9.4 ────────────────────────────────────────────────────────────────
-  test("M5 all five presets declare wcag-aa in both modes, and contractOf says so", () => {
-    assert.deepEqual(Object.keys(shipped), ["sorbet", "ocean", "forest", "noir", "midnight"]);
+  test("M5 all eight presets declare wcag-aa in both modes, and contractOf says so", () => {
+    assert.deepEqual(Object.keys(shipped), ["sorbet", "ocean", "forest", "noir", "midnight", "tidewell", "kestrel", "larkspur"]);
     for (const preset of Object.values(shipped)) {
       assert.deepEqual(preset.contract, { light: "wcag-aa", dark: "wcag-aa" }, preset.name);
       for (const mode of MODES) {
@@ -987,7 +987,7 @@ try {
   // ── M9.7, M6.9: what is emitted ─────────────────────────────────────────
   test("M6.9 the manifest carries each preset's contract as the LAST key of its entry, after the five it had", () => {
     const entries = JSON.parse(manifest(shipped)) as Record<string, unknown>[];
-    assert.equal(entries.length, 5);
+    assert.equal(entries.length, 8);
     entries.forEach((entry, i) => {
       const preset = Object.values(shipped)[i]!;
       assert.deepEqual(Object.keys(entry), ["name", "label", "tagline", "defaultMode", "radiusStyle", "contract"], preset.name);
@@ -1561,9 +1561,9 @@ try {
 
   // ── M10.6: a report prints nothing before the error ─────────────────────
   BAD_TREES.push({
-    name: "a declaration that only inherits its modes (the last preset, midnight)",
-    says: ["midnight"],
-    tree: plant("an-inherited-declaration", "\n// test-contracts.ts: a declaration that only inherits its modes (M10.5), on the last preset, in a temporary copy.\n(presets.midnight as { contract: unknown }).contract = Object.create({ light: \"wcag-aa\", dark: \"wcag-aa\" });\n"),
+    name: "a declaration that only inherits its modes (the last preset, larkspur)",
+    says: ["larkspur"],
+    tree: plant("an-inherited-declaration", "\n// test-contracts.ts: a declaration that only inherits its modes (M10.5), on the last preset, in a temporary copy.\n(presets.larkspur as { contract: unknown }).contract = Object.create({ light: \"wcag-aa\", dark: \"wcag-aa\" });\n"),
   });
   for (const bad of BAD_TREES) {
     for (const report of RUNS.slice(0, 3)) {
@@ -1772,11 +1772,11 @@ try {
       throwsTypeError(() => manifest({ probe: declaring(contract) }), ["probe-preset", ...says], `manifest, ${what} (${shown(contract === REMOVE ? "(absent)" : contract)})`);
     }
     // One bad preset among good ones, wherever it stands.
-    throwsTypeError(() => manifest({ ...shipped, probe: declaring({ light: "wcag-aa", dark: "wcag-aaa" }) }), ["probe-preset", "wcag-aaa"], "manifest, a bad declaration after the five shipped presets");
-    throwsTypeError(() => manifest({ probe: declaring({ light: "wcag-aa" }), ...shipped }), ["probe-preset"], "manifest, a declaration with no dark before the five shipped presets");
+    throwsTypeError(() => manifest({ ...shipped, probe: declaring({ light: "wcag-aa", dark: "wcag-aaa" }) }), ["probe-preset", "wcag-aaa"], "manifest, a bad declaration after the eight shipped presets");
+    throwsTypeError(() => manifest({ probe: declaring({ light: "wcag-aa" }), ...shipped }), ["probe-preset"], "manifest, a declaration with no dark before the eight shipped presets");
     // M10.5, through the manifest: a declaration that only inherits its modes.
     throwsTypeError(() => manifest({ probe: declaring(inheriting({ light: "wcag-aa", dark: "wcag-aa" })) }), ["probe-preset"], "manifest, an inherited declaration");
-    assert.equal((JSON.parse(manifest(shipped)) as unknown[]).length, 5, "the shipped presets still have a manifest");
+    assert.equal((JSON.parse(manifest(shipped)) as unknown[]).length, 8, "the shipped presets still have a manifest");
   });
 
   test("M10.1 through M10.8: manifest() refuses a declared contract that is itself unusable — contractOf validates the contract it reaches", () => {
@@ -1787,7 +1787,7 @@ try {
     withTiers((tiers) => {
       tiers.focus!.min = 1;
     }, () => throwsTypeError(() => manifest(shipped), ["wcag-aa"], "manifest, when the declared contract has a floor of 1 (M10.2)"));
-    assert.equal((JSON.parse(manifest(shipped)) as unknown[]).length, 5, "the shipped presets still have a manifest");
+    assert.equal((JSON.parse(manifest(shipped)) as unknown[]).length, 8, "the shipped presets still have a manifest");
   });
 
   // ── M10.9: the chart gate's refusals ────────────────────────────────────

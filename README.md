@@ -2,7 +2,7 @@
 
 A fun, themeable, **accessibility-first design system**. A Sass + TypeScript core
 with typed React bindings for every atomic-design layer, shipped as scoped
-packages. Five presets, light + dark for each, and a WCAG AA contrast contract
+packages. Eight presets, light + dark for each, and a WCAG AA contrast contract
 that is *enforced at build time* — an inaccessible theme literally fails the build.
 
 ```sh
@@ -391,7 +391,7 @@ Semantic color roles (the only colors components may use):
 
 ## Theming: presets & dark mode
 
-Five presets ship out of the box:
+Eight presets ship out of the box:
 
 | Preset | Personality | Radius | Default mode |
 | --- | --- | --- | --- |
@@ -400,6 +400,20 @@ Five presets ship out of the box:
 | **forest** | Organic — deep greens, terracotta, serif display | soft | light |
 | **noir** | Minimal editorial monochrome + one lemon accent | sharp | system |
 | **midnight** | Sleek & electric — violet and cyan, dark-first | soft | dark |
+| **tidewell** | Fictional health plan — tide blue, sea glass, sunrise accent | soft | light |
+| **kestrel** | Fictional health plan — evergreen, harbor navy, goldenrod accent | soft | light |
+| **larkspur** | Fictional health plan — deep plum, lagoon teal, apricot accent | soft | light |
+
+The three health-plan presets share ocean's corporate base (system sans, soft
+radius, pure-white surfaces) and differ only in colour, so an app can cycle
+between plans by swapping the theme file.
+
+**Brand tokens.** A preset may declare `brand: { name, seed?, svg? }`. Its theme
+file then carries `--sb-brand-name` and `--sb-brand-mark` (an SVG mask), and
+`<BrandLogo />` draws them — the mark filled with `primary`, so it follows the
+mode and the contrast contract. With no `svg`, the mark is generated
+deterministically from `seed` (default: the name); change the seed to re-roll.
+Presets without a brand emit neither token, and their CSS is unchanged.
 
 **Switching presets** = swapping one small CSS file
 (`@sorbet/design-system/themes/<name>.css`). Nothing else changes — components are
@@ -686,6 +700,7 @@ in the matching layer package. `sorbet component` stubs the Sass side.
 - Badge
 - Chip
 - Avatar(+Group)
+- BrandLogo (the theme's brand mark + name from its brand tokens; one markup for every plan)
 - Spinner
 - Progress (+indeterminate)
 - Rating (read-only stars, true fractional fill, any tone and scale)

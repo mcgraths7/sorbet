@@ -7,6 +7,7 @@
  *   custom properties) and the preset-independent scales.
  */
 
+import { BRAND_TOKENS, brandTokens } from "./brand.ts";
 import { withAlpha, type Hex } from "./color.ts";
 import { contractOf } from "./rules.ts";
 import {
@@ -43,6 +44,15 @@ function shadowDecls(mode: Mode, tint: Hex): string[] {
   ];
 }
 
+/** Brand name + mark, only for a preset that declares a brand — so a preset without one emits exactly what it did. */
+function brandDecls(preset: Preset): string[] {
+  if (!preset.brand) {
+    return [];
+  }
+  const tokens = brandTokens(preset.brand);
+  return BRAND_TOKENS.map((key) => decl(`brand-${key}`, tokens[key]));
+}
+
 function modeBlock(preset: Preset, mode: Mode): string[] {
   return [`  color-scheme: ${mode};`, ...colorDecls(preset.colors[mode]), ...shadowDecls(mode, preset.shadowTint)];
 }
@@ -58,7 +68,7 @@ export function themeCss(preset: Preset): string {
 ${decl("font-sans", preset.fonts.sans)}
 ${decl("font-display", preset.fonts.display)}
 ${decl("font-mono", preset.fonts.mono)}
-${Object.entries(radius)
+${brandDecls(preset).map((line) => `${line}\n`).join("")}${Object.entries(radius)
   .map(([k, v]) => decl(`radius-${k}`, v))
   .join("\n")}
 ${decl("radius-full", "999px")}
@@ -119,6 +129,7 @@ $scale-keys: (
   "ease": (${list(strip(motion, "ease").filter((k) => !k.startsWith("duration")))}),
   "z": (${list(strip(zIndex, "z"))}),
   "font": ("sans", "display", "mono"),
+  "brand": (${list(BRAND_TOKENS)}),
   "misc": (${list(Object.keys(misc))}),
 );
 
