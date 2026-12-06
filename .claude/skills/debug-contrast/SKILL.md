@@ -52,17 +52,14 @@ So ask, in order:
 3. **Is the role being asked for two contradictory things?** This is the
    interesting case — see below.
 
-## When a role has two jobs, split it
+## When a role has two jobs
 
-The precedent is `primary`. It was both the fill behind a label (wants pale) and
-the fill that IS an unlabelled shape (owes 3:1 to the page, so wants deep). No
-value satisfies both, and the 3:1 rule silently forced every pastel brand deep —
-a preset named for robin's-egg blue shipped a deep teal.
-
-The fix was not to relax the rule. It was `primary-solid`: a second role that
-takes the 3:1 obligation, leaving `primary` free to be chosen for the label it
-carries. Each `-solid` defaults to its fill's final value (after overrides), so
-vivid presets emit identical values and nothing changed for them.
+`primary` is the standing example. It is the fill behind a label (`on-primary`
+on it, 4.5) and the fill that IS an unlabelled shape (`primary` on `bg`, 3:1).
+Both bind, so it has to be a saturated mid-ramp step. A failure on one of them
+is fixed by choosing a step that meets both, never by dropping or weakening
+either rule. Splitting the role into two tokens was tried (#108) and reverted
+with the pastel series.
 
 Signs you are in this case:
 

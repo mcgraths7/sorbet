@@ -16,7 +16,7 @@ when the task needs them — see `.claude/README.md` for why it is built this wa
 | Apply `.sb-*` classes to markup; port a page off another framework | **sorbet-classes** |
 | Add a component, or promote an app-local one into the library | **add-component** |
 | Add or change a spacing/type/radius/shadow/duration/z token | **add-token** |
-| Add a preset, change a theme's colours, work on the `-solid` split | **author-theme** |
+| Add a preset, change a theme's colours | **author-theme** |
 | A contrast gate is failing the build | **debug-contrast** |
 | Commit, split the work, run the gates, open the PR | **ship-change** |
 | Audit a diff against the structural contracts | `contract-auditor` subagent |
