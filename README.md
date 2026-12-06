@@ -686,6 +686,7 @@ in the matching layer package. `sorbet component` stubs the Sass side.
 - Badge
 - Chip
 - Avatar(+Group)
+- BrandLogo (the theme's brand mark + name from its brand tokens; one markup for every plan)
 - Spinner
 - Progress (+indeterminate)
 - Rating (read-only stars, true fractional fill, any tone and scale)

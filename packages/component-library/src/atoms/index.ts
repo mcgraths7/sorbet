@@ -2,6 +2,7 @@ export { Button, type ButtonOwnProps, type ButtonVariant } from "./button.tsx";
 export { Badge, type BadgeProps } from "./badge.tsx";
 export { Chip, type ChipProps } from "./chip.tsx";
 export { Avatar, AvatarGroup, type AvatarProps } from "./avatar.tsx";
+export { BrandLogo, type BrandLogoProps } from "./brand-logo.tsx";
 export { Spinner, type SpinnerProps } from "./spinner.tsx";
 export { Progress, type ProgressProps } from "./progress.tsx";
 export { Rating, type RatingProps, type RatingTone } from "./rating.tsx";
