@@ -4,6 +4,9 @@ on:
   pull_request:
     branches:
       - main
+    # labeled/unlabeled too, so adding or removing `frozen-goldens-change`
+    # (below) re-runs the build against the new decision.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches:
       - main
@@ -136,8 +139,15 @@ jobs:
       # match — so the frozen ones are also held to the base branch's copy,
       # the one thing a pull request cannot edit. (On a push to main there is
       # no base; the pull request that got it there already ran this.)
+      #
+      # A frozen theme changes only by the owner's decision, and that decision
+      # is made outside the pull request: the `frozen-goldens-change` label,
+      # which only a maintainer can apply. With it, this step still runs and
+      # still lists every frozen golden that moved, but a difference does not
+      # fail the build. The pull request has to say why in its description.
       - name: Verify the frozen golden files are the base branch's
         if: github.event_name == 'pull_request'
+        continue-on-error: ${{ contains(github.event.pull_request.labels.*.name, 'frozen-goldens-change') }}
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
