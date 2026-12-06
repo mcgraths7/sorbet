@@ -38,14 +38,14 @@ const slot = (ramp: RampName, light: RampStep, dark: RampStep): ChartSlot => ({ 
 export const chartThemes: { [name in "sorbet" | "ocean" | "forest" | "noir" | "midnight"]: ChartTheme } = {
   sorbet: [
     // CVD separation gated by tools/check-cvd.ts (pnpm check:cvd).
-    slot("raspberry", 600, 500),
+    slot("bubblegum", 600, 500),
     slot("blue", 600, 500),
+    slot("limeade", 600, 500),
+    slot("grapesoda", 600, 500),
     slot("amber", 600, 500),
-    slot("teal", 600, 600),
-    slot("indigo", 700, 500),
+    slot("indigo", 600, 500),
     slot("coral", 600, 500),
-    slot("grape", 600, 500),
-    slot("green", 700, 600),
+    slot("cyan", 600, 500),
   ],
   // CVD-gated by tools/check-cvd.ts.
   ocean: [
