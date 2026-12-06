@@ -6,7 +6,6 @@ export default {
     // These are intentional Sorbet conventions, not formatting mistakes.
     "at-rule-empty-line-before": null,
     "declaration-block-no-redundant-longhand-properties": null,
-    "declaration-block-single-line-max-declarations": null,
     "media-feature-range-notation": null,
     "property-no-vendor-prefix": null,
     "scss/comment-no-empty": null,
