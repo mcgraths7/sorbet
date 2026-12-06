@@ -50,6 +50,9 @@ const FLOORS: Record<string, Record<Mode, number>> = {
   forest: { light: 10.0, dark: 3.9 },
   noir: { light: 11.6, dark: 5.8 },
   midnight: { light: 3.9, dark: 5.8 },
+  tidewell: { light: 11.6, dark: 8.6 },
+  kestrel: { light: 11.6, dark: 11.6 },
+  larkspur: { light: 11.6, dark: 8.6 },
 };
 
 /**

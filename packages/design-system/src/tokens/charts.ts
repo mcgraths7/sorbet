@@ -35,7 +35,7 @@ const slot = (ramp: RampName, light: RampStep, dark: RampStep): ChartSlot => ({ 
  * measured per-preset minima under a documented method. The figures formerly
  * quoted in these comments used an unrecorded method and were not reproducible.
  */
-export const chartThemes: { [name in "sorbet" | "ocean" | "forest" | "noir" | "midnight"]: ChartTheme } = {
+export const chartThemes: { [name in "sorbet" | "ocean" | "forest" | "noir" | "midnight" | "tidewell" | "kestrel" | "larkspur"]: ChartTheme } = {
   sorbet: [
     // CVD separation gated by tools/check-cvd.ts (pnpm check:cvd).
     slot("bubblegum", 600, 500),
@@ -90,6 +90,39 @@ export const chartThemes: { [name in "sorbet" | "ocean" | "forest" | "noir" | "m
     slot("red", 600, 500),
     slot("fuchsia", 600, 600),
     slot("coral", 700, 500),
+  ],
+  // The three health-plan presets start from ocean's pool with the plan's own
+  // lead hue in slot 1; order chosen by exhaustive search for the best minimum
+  // adjacent ΔE over both deficiencies and both modes. CVD-gated by tools/check-cvd.ts.
+  tidewell: [
+    slot("tide", 600, 500),
+    slot("amber", 500, 500),
+    slot("teal", 600, 600),
+    slot("coral", 700, 500),
+    slot("violet", 600, 500),
+    slot("green", 700, 600),
+    slot("fuchsia", 500, 600),
+    slot("red", 600, 500),
+  ],
+  kestrel: [
+    slot("evergreen", 600, 500),
+    slot("blue", 600, 500),
+    slot("amber", 500, 500),
+    slot("teal", 600, 600),
+    slot("violet", 600, 500),
+    slot("red", 600, 500),
+    slot("fuchsia", 500, 600),
+    slot("coral", 700, 500),
+  ],
+  larkspur: [
+    slot("plum", 600, 500),
+    slot("amber", 500, 500),
+    slot("teal", 600, 600),
+    slot("coral", 700, 500),
+    slot("blue", 600, 500),
+    slot("green", 700, 600),
+    slot("violet", 600, 500),
+    slot("red", 600, 500),
   ],
 };
 

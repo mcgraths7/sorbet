@@ -97,7 +97,7 @@ try {
 
   // ---- exercise every command ----------------------------------------------
   console.log(styleText("bold", "running the binary…"));
-  check("presets lists all five", ["sorbet", "ocean", "forest", "noir", "midnight"].every((p) => run(sorbet, ["presets"], temp).includes(p)));
+  check("presets lists all eight", ["sorbet", "ocean", "forest", "noir", "midnight", "tidewell", "kestrel", "larkspur"].every((p) => run(sorbet, ["presets"], temp).includes(p)));
   run(sorbet, ["theme", "ocean", "--out", "ocean.css"], temp);
   check("theme emits non-empty CSS with --sb- tokens", statSync(join(temp, "ocean.css")).size > 1000 && readFileSync(join(temp, "ocean.css"), "utf8").includes("--sb-"));
   check("contrast report passes, and prints the counts the contract measures", reportsWhatWasMeasured(run(sorbet, ["contrast"], temp)));
