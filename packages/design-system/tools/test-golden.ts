@@ -5,7 +5,7 @@
  * WHAT THIS EXISTS TO CATCH. A gate that has stopped working looks exactly
  * like a gate that is passing: one green line. The golden comparison
  * (check-golden.ts) is the only thing standing between an edit to a shared
- * ramp and a silent change to ocean, forest, noir or midnight, and every way
+ * ramp and a silent change to a theme it was not aimed at, and every way
  * it can be weakened leaves the build green — an early `continue`, a
  * normalised newline, a caught error, the call deleted from build-tokens, the
  * check moved back below the writes, a report that prints nothing and exits 0.
@@ -16,8 +16,7 @@
  *   - comparing nothing fails;
  *   - the real build, run on a copy of the sources with one shared ramp
  *     nudged, exits 1, names forest, and writes nothing;
- *   - the update tool refuses every frozen preset and leaves tools/golden/
- *     untouched; and a frozen golden that differs from the base branch fails;
+ *   - the update tool refuses anything that is not one named preset;
  *   - the standalone report speaks when run through a path with a space and a
  *     symlink in it (it once printed nothing and exited 0 there).
  *
@@ -34,11 +33,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { styleText } from "node:util";
 
-import { PRESET_NAMES } from "../src/tokens/index.ts";
-
-import { checkAgainstBase } from "./check-golden-base.ts";
 import {
-  checkGolden, diffLines, FROZEN_PRESETS, GOLDEN_DIR, goldenFailureText, goldenPath, isFrozen, producedThemes, updateCommand,
+  checkGolden, diffLines, GOLDEN_DIR, goldenFailureText, goldenPath, producedThemes, updateCommand,
 } from "./check-golden.ts";
 
 const pkgRoot = join(import.meta.dirname, "..");
@@ -91,20 +87,11 @@ const goldenBefore = fingerprint(GOLDEN_DIR);
 console.log(styleText("bold", "the golden gate, broken on purpose:"));
 
 try {
-  // ── the list itself ────────────────────────────────────────────────────
-  test("every frozen name is a real preset (a typo would silently unfreeze it)", () => {
-    for (const preset of FROZEN_PRESETS) {
-      assert.ok(PRESET_NAMES.includes(preset as never), `"${preset}" is frozen but is not a preset`);
-      assert.ok(Object.hasOwn(produced, preset), `"${preset}" is frozen but the build does not produce it`);
-    }
-  });
-
   // ── the real tree ──────────────────────────────────────────────────────
   test("the untouched tree passes, and every preset was actually compared", () => {
     const report = checkGolden(produced);
     assert.deepEqual(kinds(report), []);
     assert.deepEqual([...report.matched].sort(), [...names].sort());
-    assert.ok(report.matched.length >= FROZEN_PRESETS.length);
   });
 
   // ── the comparison ─────────────────────────────────────────────────────
@@ -124,7 +111,7 @@ try {
     });
   }
 
-  const victim = FROZEN_PRESETS[0] ?? names[0]!;
+  const victim = names[0]!;
   const reEncodings: [string, (css: string) => string | Buffer][] = [
     ["a trailing space", (css) => css.replace("\n", " \n")],
     ["CRLF line endings", (css) => css.replaceAll("\n", "\r\n")],
@@ -178,31 +165,20 @@ try {
     assert.deepEqual(report.matched, []);
   });
 
-  for (const preset of FROZEN_PRESETS) {
-    test(`${preset} dropped from the build fails, with its golden kept or deleted`, () => {
+  for (const preset of names) {
+    test(`${preset} dropped from the build while its golden stays fails`, () => {
       const { [preset]: _dropped, ...rest } = produced;
-      const kept = seeded();
-      assert.deepEqual(kinds(checkGolden(rest, kept)), [`${preset}:orphan`]);
-      const deleted = seeded();
-      rmSync(goldenPath(preset, deleted));
-      assert.deepEqual(kinds(checkGolden(rest, deleted)), [`${preset}:orphan`]);
+      assert.deepEqual(kinds(checkGolden(rest, seeded())), [`${preset}:orphan`]);
     });
   }
 
   // ── what the failure says ──────────────────────────────────────────────
-  test("the failure text never offers to regenerate a frozen golden", () => {
-    for (const preset of FROZEN_PRESETS) {
+  test("the failure text gives the update command for the preset that moved, and for no other", () => {
+    for (const preset of names) {
       const report = checkGolden({ ...produced, [preset]: nudge(produced[preset]!) }, seeded());
       const text = goldenFailureText(report.failures);
-      assert.match(text, /FROZEN/);
-      assert.ok(!text.includes("update:golden"), `the text for ${preset} mentions update:golden`);
-    }
-    const pinned = names.find((preset) => !isFrozen(preset));
-    if (pinned !== undefined) {
-      const report = checkGolden({ ...produced, [pinned]: nudge(produced[pinned]!) }, seeded());
-      const text = goldenFailureText(report.failures);
-      assert.ok(text.includes(updateCommand(pinned)));
-      assert.ok(FROZEN_PRESETS.every((preset) => !text.includes(updateCommand(preset))));
+      assert.ok(text.includes(updateCommand(preset)), `the text for ${preset} does not offer its update command`);
+      assert.ok(names.every((other) => other === preset || !text.includes(updateCommand(other))), `the text for ${preset} offers another preset's update command`);
     }
   });
 
@@ -249,50 +225,18 @@ try {
 
     const broken = node(["tools/build-tokens.ts"], copy);
     assert.equal(broken.status, 1, "the build passed with a shared ramp changed");
-    // legibility-spec.md L105 #23 (L87): the gate's success line was "contrast contract holds"; it is
-    // "every preset holds the contract it declares".
-    assert.match(broken.stdout, /every preset holds the contract it declares/, "the contrast gate was meant to stay green here");
-    assert.match(broken.stderr, /FROZEN — .*forest/);
+    assert.match(broken.stdout, /contrast contract holds/, "the contrast gate was meant to stay green here");
+    assert.match(broken.stderr, /PINNED — .*forest/);
     assert.ok(!existsSync(join(copy, "dist")), "a failing build wrote to dist/");
     assert.ok(readFileSync(generated).equals(generatedBefore), "a failing build rewrote _generated.scss");
   });
 
   // ── the tools around it ────────────────────────────────────────────────
-  test("update-golden refuses every frozen preset, and anything that is not one preset", () => {
-    for (const preset of FROZEN_PRESETS) {
-      const run = node(["tools/update-golden.ts", preset]);
-      assert.equal(run.status, 1, `update-golden ${preset} did not fail`);
-      assert.match(run.stderr, /is frozen/);
-    }
+  test("update-golden refuses anything that is not one named preset", () => {
     for (const args of [[], ["--all"], ["--force", victim], [names[0]!, victim], ["constructor"], ["__proto__"], ["no-such-preset"]]) {
       const run = node(["tools/update-golden.ts", ...args]);
       assert.equal(run.status, 1, `update-golden ${args.join(" ")} did not fail`);
       assert.match(run.stderr, /Usage|Unknown preset/, `update-golden ${args.join(" ")} crashed instead of refusing`);
-    }
-  });
-
-  test("a frozen golden that differs from the base branch fails; a pinned one is reported", () => {
-    const base = (preset: string) => Buffer.from(produced[preset]!);
-    const same = checkAgainstBase(names, base, base);
-    assert.deepEqual(same.failures, []);
-    assert.deepEqual([...same.same].sort(), [...FROZEN_PRESETS].sort());
-
-    for (const preset of FROZEN_PRESETS) {
-      const rewritten = checkAgainstBase(names, base, (p) => (p === preset ? Buffer.from(nudge(produced[p]!)) : base(p)));
-      assert.deepEqual(rewritten.failures.map((f) => f.preset), [preset]);
-      const deleted = checkAgainstBase(names, base, (p) => (p === preset ? undefined : base(p)));
-      assert.deepEqual(deleted.failures.map((f) => f.preset), [preset]);
-    }
-    const fresh = checkAgainstBase(names, () => undefined, base);
-    assert.deepEqual(fresh.failures, []);
-    assert.deepEqual([...fresh.fresh].sort(), [...FROZEN_PRESETS].sort());
-    assert.equal(checkAgainstBase(FROZEN_PRESETS, () => undefined, () => undefined).failures.length, FROZEN_PRESETS.length);
-
-    const pinned = names.find((preset) => !isFrozen(preset));
-    if (pinned !== undefined) {
-      const moved = checkAgainstBase(names, base, (p) => (p === pinned ? Buffer.from(nudge(produced[p]!)) : base(p)));
-      assert.deepEqual(moved.failures, []);
-      assert.deepEqual(moved.moved, [pinned]);
     }
   });
 

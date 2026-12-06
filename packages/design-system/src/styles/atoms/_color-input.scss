@@ -79,7 +79,7 @@
 
   // ---- saturation / brightness square -------------------------------------
   &__area {
-    @include focus-ring(2);
+    @include focus-ring(2px);
 
     position: relative;
     block-size: 9rem; // picker-specific control size
@@ -126,7 +126,7 @@
 
   &__hue,
   &__alpha {
-    @include focus-ring(2);
+    @include focus-ring(2px);
 
     appearance: none;
     inline-size: 100%;
@@ -185,8 +185,7 @@
     inline-size: token(control-height-sm);
     block-size: token(control-height-sm);
     flex-shrink: 0;
-    // The frame of a field-shaped control (proposal §7): the field's line.
-    border: token(border-width) solid seam(field-line);
+    border: token(border-width) solid clr(border-strong);
     border-radius: radius(sm);
     color: clr(text-subtle);
 
@@ -235,7 +234,7 @@
   &__field-label {
     font-size: fs(xs);
     font-weight: fw(medium);
-    color: seam(text-caption);
+    color: clr(text-subtle);
     text-align: center;
   }
 
@@ -247,7 +246,7 @@
   }
 
   &__swatch-chip {
-    @include focus-ring(1);
+    @include focus-ring(2px);
 
     inline-size: 1.25rem;
     block-size: 1.25rem;

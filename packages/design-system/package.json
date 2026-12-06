@@ -1,7 +1,7 @@
 {
   "name": "@sorbet/design-system",
   "version": "0.1.0",
-  "description": "The Sorbet design system: token engine (OKLCH ramps, validated presets, contrast rules and contracts), the compiled stylesheet + themes, the Sass source, and the framework-agnostic behaviors.",
+  "description": "The Sorbet design system: token engine (OKLCH ramps, validated presets, WCAG rules), the compiled stylesheet + themes, the Sass source, and the framework-agnostic behaviors.",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -37,10 +37,10 @@
     "check:contrast": "node tools/check-contrast.ts",
     "check:cvd": "node tools/check-cvd.ts",
     "check:golden": "node tools/check-golden.ts",
-    "check:golden:base": "node tools/check-golden-base.ts",
     "test:golden": "node tools/test-golden.ts",
     "test:contrast": "node tools/test-contrast.ts",
     "test:contracts": "node tools/test-contracts.ts",
+    "test:styles": "node tools/test-styles.ts",
     "update:golden": "node tools/update-golden.ts"
   }
 }

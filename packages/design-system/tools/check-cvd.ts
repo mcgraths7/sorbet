@@ -45,7 +45,7 @@ const VIEW: Record<Deficiency, CvdKind> = {
 
 /** Per-preset/mode floors: min adjacent ΔE over both deficiencies. */
 const FLOORS: Record<string, Record<Mode, number>> = {
-  sorbet: { light: 14.6, dark: 14.9 },
+  sorbet: { light: 15.9, dark: 16.0 },
   ocean: { light: 11.6, dark: 5.8 },
   forest: { light: 10.0, dark: 3.9 },
   noir: { light: 11.6, dark: 5.8 },

@@ -10,24 +10,21 @@
   inline-size: fit-content;
   block-size: token(control-height-md);
   overflow: hidden;
-  // The field's line, fill and edge, as .sb-input's (atoms/_input.scss).
-  border: token(border-width) solid seam(field-line);
+  border: token(border-width) solid clr(border-strong);
   border-radius: radius(sm);
-  background-color: seam(field-fill);
+  background-color: clr(surface);
   color: clr(text);
   transition: border-color dur(fast) ease(out), box-shadow dur(fast) ease(out);
-
-  @include soft-edge(edge(field, 0 0 #0000));
 
   &:focus-within {
     @include control-glow;
   }
 
   &:has(.sb-number-input__field[aria-invalid="true"]) {
-    border-color: seam(danger-mark);
+    border-color: clr(danger);
 
     &:focus-within {
-      @include control-glow(danger-mark);
+      @include control-glow(danger);
     }
   }
 

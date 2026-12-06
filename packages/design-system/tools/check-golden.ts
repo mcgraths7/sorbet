@@ -22,30 +22,23 @@
  * gate answers "is this theme legible"; this one answers "is this theme the
  * SAME", and nothing else in the repo asks that.
  *
- * Two strengths of pin (see FROZEN_PRESETS):
- *   frozen — may not change at all. A mismatch is a defect in the change.
- *   pinned — changes only in a pull request whose stated purpose is to change
- *            that preset's values; the golden's diff is what its reviewer reads.
+ * Every preset is pinned: its theme changes only on purpose. A mismatch fails
+ * the build until the golden is rewritten (`update-golden.ts`) in the pull
+ * request that means to change that preset, where the golden's diff is what
+ * the reviewer reads. An app made with `sorbet create` has its own copy of the
+ * tokens, so nothing here reaches it; the pin is for this repo's own review.
  *
  * The build never writes a golden. `update-golden.ts` does, by hand, for one
  * named preset — a gate that refreshed its own expectation on the way past
  * would pass every time.
  *
- * What stands behind "frozen". This comparison cannot tell a golden that was
- * left alone from one that was overwritten in the same change: both match.
- * `update-golden.ts` refusing the four names is a courtesy, not a lock — any
- * editor can write the file. The lock is `check-golden-base.ts`, which CI
- * runs on every pull request: a frozen golden must be byte-identical to the
- * copy on the branch the pull request merges into.
- *
  * What it does NOT cover — each of these can change with this gate green:
- *   - `dist/css/sorbet.css`: a shared-Sass edit can change how a frozen theme
+ *   - `dist/css/sorbet.css`: a shared-Sass edit can change how a theme
  *     looks without moving a byte of its theme file.
  *   - `dist/themes/manifest.json`: a preset's `label` and `defaultMode`, and
  *     the order of presets, are emitted there and nowhere in a theme file.
  *     Left unpinned on purpose: the manifest's shape is due to change for all
- *     five presets at once (it gains each preset's contract), and a "frozen"
- *     file that has to be regenerated teaches the one habit this gate forbids.
+ *     five presets at once (it gains each preset's contract).
  *   - `src/styles/abstracts/_generated.scss`: spacing, type, motion and
  *     breakpoints. It is tracked, so git shows its diff.
  *   - `dist/tokens/*.js`, which `sorbet theme <preset>` emits from: built by a
@@ -62,35 +55,6 @@ const pkgRoot = join(import.meta.dirname, "..");
 
 export const GOLDEN_DIR = join(import.meta.dirname, "golden");
 
-/**
- * The presets whose theme file may not change by a single byte.
- *
- * What it is: the four themes that apps outside this repo, and another
- * person, were already loading when sorbet's own theme began to be reworked.
- * Their emitted CSS is a published interface — whatever they look like today
- * is what those readers chose.
- *
- * Why a list: a mismatch has to MEAN something different for these four than
- * for sorbet. For a frozen preset it is always a defect in the change being
- * made and never a reason to touch the golden, so `update-golden.ts` refuses
- * them and has no --force. For every other preset the golden may move, but
- * only in a pull request that says that is its purpose.
- *
- * How one is changed on purpose: by taking its name off this line, in a pull
- * request whose stated purpose is to change that theme (a later fix to the
- * four themes' dark-mode edges would be one). It is then pinned like sorbet:
- * `update-golden.ts` will rewrite it, and the base-branch check prints it as
- * "pinned, and changed" for the reviewer instead of failing.
- *
- * What retires it: the day no theme needs a stronger pin than "changes only on
- * purpose" — when the sorbet rework has landed and the four are no longer being
- * protected from it. It is deliberately NOT derived from anything a preset
- * declares about itself: frozen is a promise about a piece of work, and a
- * preset must not be able to unfreeze itself by changing its own description.
- */
-export const FROZEN_PRESETS: readonly string[] = ["ocean", "forest", "noir", "midnight"];
-
-export const isFrozen = (preset: string) => FROZEN_PRESETS.includes(preset);
 export const goldenPath = (preset: string, dir = GOLDEN_DIR) => join(dir, `${preset}.css`);
 
 /** The update command, spelled once so the failure text and the tool agree. */
@@ -202,7 +166,7 @@ const lineCount = (text: string) => (text === "" ? 0 : text.split("\n").length -
  * Compare `produced` (preset name → theme CSS, in memory) with the goldens in
  * `dir`. Reads only; never writes. Every way of NOT comparing is a failure:
  * a preset with no golden, a golden that cannot be read, a golden with no
- * preset, a frozen preset that is no longer produced, and nothing to compare.
+ * preset, and nothing to compare.
  */
 export function checkGolden(produced: Record<string, string>, dir = GOLDEN_DIR): GoldenReport {
   const matched: string[] = [];
@@ -275,14 +239,6 @@ export function checkGolden(produced: Record<string, string>, dir = GOLDEN_DIR):
       failures.push({ preset, kind: "orphan", problem: `${rel(preset)} pins a preset the build no longer produces` });
     }
   }
-  // Deleting a frozen preset AND its golden in one go would otherwise leave
-  // nothing on either side to disagree.
-  for (const preset of FROZEN_PRESETS) {
-    if (!Object.hasOwn(produced, preset) && !onDisk.includes(preset)) {
-      failures.push({ preset, kind: "orphan", problem: "the build no longer produces it, and its golden is gone too" });
-    }
-  }
-
   return { matched, failures };
 }
 
@@ -308,16 +264,13 @@ function wrap(text: string, indent = "    ", width = 80): string[] {
 }
 
 /**
- * The failure, as text. Says what each kind of mismatch MEANS, and never
- * offers regeneration for a frozen preset: the cheapest way to make this gate
- * green is also the one way to defeat it. `shown` caps the differing lines
- * printed per preset.
+ * The failure, as text. Says what each kind of mismatch MEANS. `shown` caps
+ * the differing lines printed per preset.
  */
 export function goldenFailureText(failures: readonly GoldenFailure[], shown = SHOWN): string {
   const out: string[] = [];
   const dead = failures.filter((f) => f.kind === "dead");
-  const frozen = failures.filter((f) => f.kind !== "dead" && isFrozen(f.preset));
-  const pinned = failures.filter((f) => f.kind !== "dead" && !isFrozen(f.preset));
+  const pinned = failures.filter((f) => f.kind !== "dead");
 
   // JSON.stringify so a trailing space or a stray \r is visible, not implied —
   // and it leaves the characters that print as NOTHING alone (a byte-order
@@ -348,45 +301,6 @@ export function goldenFailureText(failures: readonly GoldenFailure[], shown = SH
   // line says which part; the files that WERE compared are not disowned here.
   for (const f of dead) {
     out.push(...wrap(`Not fully checked: ${f.problem}. That is a failure, never a skip.`, "  "));
-  }
-
-  if (frozen.length > 0) {
-    out.push(`\n  ${styleText("bold", "FROZEN")} — ${frozen.map((f) => f.preset).join(", ")}`);
-    frozen.forEach(describe);
-    const frozenOf = (kind: GoldenFailure["kind"]) => frozen.filter((f) => f.kind === kind).map((f) => f.preset);
-    out.push(
-      "",
-      ...wrap(
-        `What it means: ${FROZEN_PRESETS.join(", ")} are frozen. Apps outside this repo load these theme files as built, `
-        + "so they may not change by a byte, lose their golden, or stop being built. A frozen golden is never regenerated.",
-      ),
-    );
-    if (frozenOf("differs").length > 0) {
-      out.push(
-        ...wrap(
-          `${frozenOf("differs").join(", ")}: the theme the build produces has changed. That is a defect in the change being `
-          + "made — usually an edit to a shared ramp, curve or walk that re-picked another theme's colours, which pick() does "
-          + "without an error. Fix the change, not the golden.",
-        ),
-      );
-    }
-    if (frozenOf("missing").length > 0 || frozenOf("unreadable").length > 0) {
-      out.push(
-        ...wrap(
-          `${[...frozenOf("missing"), ...frozenOf("unreadable")].join(", ")}: the golden itself is missing or cannot be read, `
-          + "so nothing was compared. No colour need have moved. Restore the file from git (git checkout <base> -- <path>) and "
-          + "check its permissions.",
-        ),
-      );
-    }
-    if (frozenOf("orphan").length > 0) {
-      out.push(
-        ...wrap(
-          `${frozenOf("orphan").join(", ")}: the build no longer produces this theme. A frozen preset was removed or renamed, `
-          + "so a theme file other apps load has stopped being built. Put the preset back.",
-        ),
-      );
-    }
   }
 
   if (pinned.length > 0) {
@@ -431,11 +345,7 @@ export function goldenFailureText(failures: readonly GoldenFailure[], shown = SH
 
 /** The success line, counted from what was actually compared. */
 export function goldenSuccessText({ matched }: GoldenReport): string {
-  const frozen = matched.filter(isFrozen).length;
-  return styleText(
-    "green",
-    `✓ all ${matched.length} theme files match their golden copy byte for byte (${frozen} frozen, ${matched.length - frozen} pinned)`,
-  );
+  return styleText("green", `✓ all ${matched.length} theme files match their golden copy byte for byte`);
 }
 
 // `import.meta.main`, not a comparison of process.argv[1] with this file's URL:
@@ -446,7 +356,7 @@ if (import.meta.main) {
   console.log(styleText("bold", `theme CSS against ${relative(pkgRoot, GOLDEN_DIR)}/:`));
   const report = checkGolden(producedThemes());
   for (const preset of report.matched) {
-    console.log(`  ${preset.padEnd(9)} ${isFrozen(preset) ? "frozen" : "pinned"}  matches`);
+    console.log(`  ${preset.padEnd(9)} pinned  matches`);
   }
   if (report.failures.length > 0) {
     console.error(goldenFailureText(report.failures, process.argv.includes("--all") ? Infinity : SHOWN));

@@ -23,15 +23,10 @@
   // The track is a translucent tint of the current text color so it stays
   // visible on any surface — `clr(border)` collides with `surface-raised` in
   // dark mode, where border and the raised surface resolve to the same value.
-  // That tint is slider-track's fallback; a theme may set the track (sorbet:
-  // the well) and ring it in switch-ring; a theme without it renders no ring
-  // (L148).
   &::-webkit-slider-runnable-track {
     block-size: space(1);
     border-radius: radius(full);
-    background-color: seam(slider-track);
-
-    @include where-defined(box-shadow, track-ring-layer, inset 0 0 0 1px seam-only(switch-ring), revert-layer);
+    background-color: color-mix(in oklab, currentColor, transparent 80%);
   }
 
   &::-webkit-slider-thumb {
@@ -41,7 +36,7 @@
     margin-block-start: calc((space(1) - space(4)) / 2);
     border: token(border-width-thick) solid clr(surface);
     border-radius: radius(full);
-    background-color: clr(primary-solid);
+    background-color: clr(primary);
     box-shadow: shadow(sm);
     transition: transform dur(fast) ease(spring);
   }
@@ -53,9 +48,7 @@
   &::-moz-range-track {
     block-size: space(1);
     border-radius: radius(full);
-    background-color: seam(slider-track);
-
-    @include where-defined(box-shadow, track-ring-layer, inset 0 0 0 1px seam-only(switch-ring), revert-layer);
+    background-color: color-mix(in oklab, currentColor, transparent 80%);
   }
 
   &::-moz-range-thumb {
@@ -63,7 +56,7 @@
     block-size: space(4);
     border: token(border-width-thick) solid clr(surface);
     border-radius: radius(full);
-    background-color: clr(primary-solid);
+    background-color: clr(primary);
     box-shadow: shadow(sm);
   }
 }

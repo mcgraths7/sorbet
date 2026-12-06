@@ -60,31 +60,26 @@
     gap: space(1);
     min-block-size: token(control-height-md);
     padding: space(1) space(12) space(1) space(2);
-    // The field's line, fill and edge, as .sb-input's (atoms/_input.scss).
-    border: token(border-width) solid seam(field-line);
+    border: token(border-width) solid clr(border-strong);
     border-radius: radius(sm);
-    background-color: seam(field-fill);
+    background-color: clr(surface);
     cursor: text;
     transition: border-color dur(fast) ease(out), box-shadow dur(fast) ease(out);
-
-    @include soft-edge(edge(field, 0 0 #0000));
 
     &:focus-within {
       @include control-glow;
     }
 
     &[data-invalid] {
-      border-color: seam(danger-mark);
+      border-color: clr(danger);
 
       &:focus-within {
-        @include control-glow(danger-mark);
+        @include control-glow(danger);
       }
     }
 
     &[data-disabled] {
-      background-color: clr(bg-subtle);
-      color: clr(text-subtle);
-      cursor: not-allowed;
+      @include field-disabled;
     }
 
     > input {
@@ -163,7 +158,7 @@
 
   &__option-desc {
     font-size: fs(xs);
-    color: seam(text-caption);
+    color: clr(text-subtle);
 
     [data-highlighted] & {
       color: clr(primary-text);
@@ -177,7 +172,7 @@
     font-weight: fw(semibold);
     letter-spacing: ls(wide);
     text-transform: uppercase;
-    color: seam(text-caption);
+    color: clr(text-subtle);
   }
 
   &__empty {
