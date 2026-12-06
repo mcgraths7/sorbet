@@ -52,6 +52,16 @@
   @return var(--sb-font-#{-check("font", $key)});
 }
 
+/// Brand token from a preset that declares one: name | mark. Presets without
+/// a brand don't emit these, so pass a fallback, e.g. brand(mark, none).
+@function brand($key, $fallback: null) {
+  $name: -check("brand", $key);
+  @if not $fallback {
+    @return var(--sb-brand-#{$name});
+  }
+  @return var(--sb-brand-#{$name}, #{$fallback});
+}
+
 /// Border radius, e.g. radius(md)
 @function radius($key) {
   @return var(--sb-radius-#{-check("radius", $key)});

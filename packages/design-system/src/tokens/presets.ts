@@ -8,6 +8,7 @@ import { chartThemes } from "./charts.ts";
 import { ramps } from "./ramps.ts";
 import { buildMode, type Mode, type SemanticColors, type SemanticRecipe } from "./semantics.ts";
 
+import type { Brand } from "./brand.ts";
 import type { Hex } from "./color.ts";
 import type { ContractName } from "./contracts.ts";
 import type { RadiusStyle } from "./scales.ts";
@@ -28,6 +29,12 @@ export interface Preset {
    * type alone stops nothing, because the tools run without type-checking.
    */
   contract: Record<Mode, ContractName>;
+  /**
+   * Optional logo: emitted as --sb-brand-name / --sb-brand-mark and drawn by
+   * .sb-brand-logo. The mark is generated from `seed` (default: the name)
+   * unless a real `svg` is given. See brand.ts.
+   */
+  brand?: Brand;
 }
 
 const SANS = "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif";
