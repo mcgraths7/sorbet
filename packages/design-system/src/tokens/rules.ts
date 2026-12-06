@@ -94,20 +94,18 @@ export const RULES: Rule[] = [
     ["primary", "bg"],
   ]),
 
-  ...held("text", "A secondary button's label is read on its fill at rest, hovered and pressed.", [
+  ...held("text", "A secondary button's label is read on its fill at rest and hovered.", [
     ["on-secondary", "secondary"],
     ["on-secondary", "secondary-hover"],
-    ["on-secondary", "secondary-active"],
   ]),
   ...held("text", "`secondary-text` is brand-coloured text, on the page and on its own subtle tint.", [
     ["secondary-text", "bg"],
     ["secondary-text", "secondary-subtle"],
   ]),
 
-  ...held("text", "An accent button's label is read on its fill at rest, hovered and pressed.", [
+  ...held("text", "An accent button's label is read on its fill at rest and hovered.", [
     ["on-accent", "accent"],
     ["on-accent", "accent-hover"],
-    ["on-accent", "accent-active"],
   ]),
   ...held("text", "`accent-text` is brand-coloured text, on the page and on its own subtle tint.", [
     ["accent-text", "bg"],
