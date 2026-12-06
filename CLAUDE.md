@@ -75,10 +75,6 @@ These hold on every task, which is why they are here and not in a skill:
   or change which contract a preset declares to get a green build. Those are
   the owner's decisions and each needs a PR that says so. The theme files of
   the WCAG presets are frozen: any byte of change in them is a finding.
-  When the owner does decide to change one, the PR carries the
-  `frozen-goldens-change` label (a maintainer applies it, never the PR's
-  author on their own): CI's base-branch golden check then reports instead of
-  failing. Never apply that label yourself.
   "The WCAG presets" are the ones on the `FROZEN_PRESETS` line of
   `tools/check-golden.ts`: ocean, forest, noir, midnight. Floors live in
   `src/tokens/contracts.ts`, rules in `rules.ts`, the declaration in
