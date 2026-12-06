@@ -185,8 +185,7 @@
     inline-size: token(control-height-sm);
     block-size: token(control-height-sm);
     flex-shrink: 0;
-    // The frame of a field-shaped control (proposal §7): the field's line.
-    border: token(border-width) solid seam(field-line);
+    border: token(border-width) solid clr(border-strong);
     border-radius: radius(sm);
     color: clr(text-subtle);
 
@@ -235,7 +234,7 @@
   &__field-label {
     font-size: fs(xs);
     font-weight: fw(medium);
-    color: seam(text-caption);
+    color: clr(text-subtle);
     text-align: center;
   }
 

@@ -11,8 +11,7 @@
   inline-size: token(choice-size);
   block-size: token(choice-size);
   border: 1.5px solid clr(border-strong);
-  // Unchecked, the box is a little field: the field's own fill (L70).
-  background-color: seam(field-fill);
+  background-color: clr(surface);
   display: inline-grid;
   place-content: center;
   cursor: pointer;
@@ -25,7 +24,7 @@
   }
 
   &:checked {
-    background-color: seam(control-checked);
+    background-color: clr(primary-solid);
     border-color: clr(primary-solid);
 
     &::before {
@@ -51,7 +50,7 @@
   }
 
   &:indeterminate {
-    background-color: seam(control-checked);
+    background-color: clr(primary-solid);
     border-color: clr(primary-solid);
 
     &::before {
