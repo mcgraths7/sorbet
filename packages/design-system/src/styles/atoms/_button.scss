@@ -39,29 +39,13 @@
   // default = solid primary
   background-color: clr(primary);
   color: clr(on-primary);
-  // A pastel fill can sit close to the page in luminance, leaving the button's
-  // SHAPE ambiguous even when its label is perfectly legible. `primary-solid`
-  // is the one shade guaranteed 3:1 against the page, so it carries the edge.
-  // In a vivid theme it equals `primary`, the border is invisible, and no
-  // existing preset changes.
-  // `--edge` is the knob every filled variant re-points at its own shape-maker,
-  // so a pink button never wears a teal outline.
-  --edge: #{clr(primary-solid)};
+  // `--edge` is the colour the falloff is tinted with: each filled variant
+  // re-points it at its own fill, so a pink button never casts a teal shadow.
+  // A hue-matched falloff reads as the fill's own edge softening into the
+  // page; a neutral grey one under a coloured fill reads as a separate effect.
+  --edge: #{clr(primary)};
 
-  border: token(border-width) solid var(--edge);
-  // The border is the guarantee; this is the softening. A box-shadow's blur IS
-  // a gradient — full colour at the edge, fading outward — so the edge reads as
-  // a falloff rather than a hard rule. Two layers shape that curve: a tight,
-  // stronger one hugging the border and a wider, fainter one carrying it into
-  // the page.
-  //
-  // Tinted with `--edge` rather than the neutral shadow tint on purpose. A
-  // warm-grey falloff under a coloured border reads as two stacked effects; a
-  // hue-matched one reads as a single edge dissolving. Decoration only —
-  // forced-colors mode strips box-shadow while keeping the border, which is
-  // exactly why the border, not this, carries the 3:1 claim.
-  //
-  // Three elevations of that same falloff, so the shadow tracks the lift: rest
+  // Three elevations of that falloff, so the shadow tracks the lift: rest
   // sits just off the page, hover opens the gap the rise creates, and press
   // pulls in TIGHTER than rest — a button held down is flush against the page,
   // so its shadow should be smaller than its resting one, not merely restored.
@@ -91,11 +75,7 @@
 
   @each $variant in (secondary, accent, danger) {
     &--#{$variant} {
-      @if $variant == danger {
-        --edge: #{clr(danger)};
-      } @else {
-        --edge: #{clr(#{$variant}-solid)};
-      }
+      --edge: #{clr($variant)};
 
       background-color: clr($variant);
       color: clr(on-#{$variant});
@@ -116,10 +96,9 @@
 
   &--soft {
     // A tinted, low-emphasis fill: the subtle background already separates it
-    // from the page, so it takes neither border, falloff, nor lift.
+    // from the page, so it takes neither falloff nor lift.
     @include flat-elevation;
 
-    border-color: transparent;
     background-color: clr(primary-subtle);
     color: clr(primary-text);
 
@@ -130,7 +109,7 @@
   }
 
   &--outline {
-    // Owns its own ring; the filled-button border, falloff and lift would all
+    // Owns its own ring; the filled-button falloff and lift would both
     // double it. The ring is the shape in every state, so it is pinned across
     // the three elevations rather than being swapped out on hover.
     $ring: inset 0 0 0 1px #{clr(border-strong)};
@@ -140,7 +119,6 @@
     --shadow-hover: #{$ring};
     --shadow-press: #{$ring};
 
-    border-color: transparent;
     background-color: transparent;
     color: clr(text);
 
@@ -152,11 +130,10 @@
 
   &--ghost {
     // Chromeless by definition: no fill to separate from the page, so the
-    // edge and its falloff would be drawing a boundary around nothing, and
+    // falloff would be drawing a boundary around nothing, and
     // there is no slab to raise.
     @include flat-elevation;
 
-    border-color: transparent;
     background-color: transparent;
     color: clr(text-muted);
 
@@ -172,7 +149,6 @@
     // text does not rise off the page.
     @include flat-elevation;
 
-    border-color: transparent;
     background-color: transparent;
     color: clr(link);
     padding-inline: space(1);

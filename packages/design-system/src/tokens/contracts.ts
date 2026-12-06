@@ -114,8 +114,8 @@ export const contracts: Record<ContractName, Contract> = {
       shape: {
         metric: "ratio",
         min: 3,
-        why: "WCAG 2.x SC 1.4.11 (level AA) asks 3:1 of a graphic that carries meaning with no label beside it, and the `-solid` colours paint exactly those: checkbox fills, slider tracks, tab indicators, switch tracks, spinners and the edge of a pastel button.",
-        retire: "Wrong if a `-solid` colour stops being the whole of the shape: every such affordance labelled, or outlined in a colour that clears the floor itself.",
+        why: "WCAG 2.x SC 1.4.11 (level AA) asks 3:1 of a graphic that carries meaning with no label beside it, and `primary` paints exactly those: checkbox fills, slider tracks, tab indicators, switch tracks and spinners.",
+        retire: "Wrong if `primary` stops being the whole of the shape: every such affordance labelled, or outlined in a colour that clears the floor itself.",
       },
       focus: {
         metric: "ratio",

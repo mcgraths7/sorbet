@@ -30,7 +30,7 @@
   &[data-selected],
   &--selected {
     background-color: clr(primary-subtle);
-    border-color: clr(primary-solid);
+    border-color: clr(primary);
     color: clr(primary-text);
     font-weight: fw(medium);
   }
@@ -72,7 +72,7 @@ button.sb-chip {
   &[data-selected],
   &.sb-chip--selected {
     background-color: clr(primary-subtle);
-    border-color: clr(primary-solid);
+    border-color: clr(primary);
     color: clr(primary-text);
     font-weight: fw(medium);
   }

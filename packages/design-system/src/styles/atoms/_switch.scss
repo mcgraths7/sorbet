@@ -28,7 +28,7 @@
   }
 
   &:checked {
-    background-color: clr(primary-solid);
+    background-color: clr(primary);
 
     &::before {
       translate: 1rem 0;

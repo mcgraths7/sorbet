@@ -88,18 +88,10 @@ export const RULES: Rule[] = [
     ["primary-text", "surface"],
     ["primary-text", "primary-subtle"],
   ]),
-  // The shape-maker answers to the page (WCAG 1.4.11 non-text contrast): it
-  // paints affordances that have no label to carry them. `primary` itself is
-  // exempt because it is always the fill BEHIND a label, which `on-primary`
-  // covers; holding it to the shape floor as well is what forced every pastel
-  // brand deep.
-  ...held("shape", "`primary-solid` paints affordances that have no label to carry them — checkbox fills, slider tracks, tab indicators, switch tracks, spinners — so the fill itself has to stand out from the page and from a surface (WCAG 1.4.11).", [
-    ["primary-solid", "bg"],
-    ["primary-solid", "surface"],
-  ]),
-  ...held("shape", "Secondary and accent paint no affordances, but a pastel fill still needs an edge that can be seen against the page: its `-solid` is the button's border.", [
-    ["secondary-solid", "bg"],
-    ["accent-solid", "bg"],
+  // `primary` also paints affordances that have no label to carry them, so it
+  // answers to the page as a shape (WCAG 1.4.11 non-text contrast).
+  ...held("shape", "`primary` paints affordances that have no label to carry them — checkbox fills, slider tracks, tab indicators, switch tracks, spinners — so the fill itself has to stand out from the page (WCAG 1.4.11).", [
+    ["primary", "bg"],
   ]),
 
   ...held("text", "A secondary button's label is read on its fill at rest, hovered and pressed.", [
