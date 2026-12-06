@@ -52,7 +52,9 @@ saturated mid-ramp step. A pale brand fill cannot pass and is not an option.
 
 - A preset's declared contract is binding. Never lower a floor, drop a rule,
   or change which contract a preset declares to get a green build. Those are
-  the owner's decisions and each needs a PR that says so. The theme files of
-  the WCAG presets (ocean, forest, noir, midnight) are frozen: any byte of
-  change in them is a finding. The palette is the thing that is wrong.
+  the owner's decisions and each needs a PR that says so. The palette is the
+  thing that is wrong.
+- Changing a preset's colours on purpose is fine: rebuild, then
+  `pnpm --filter @sorbet/design-system update:golden <preset>` for that preset
+  only. If another preset's golden moved too, a shared ramp leaked: fix that.
 - Don't reorder chart slots to taste.

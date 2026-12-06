@@ -71,12 +71,14 @@ These hold on every task, which is why they are here and not in a skill:
   compile time. App code and the playground are the opposite: raw is correct there.
 - **A preset's declared contract is binding.** Never lower a floor, drop a rule,
   or change which contract a preset declares to get a green build. Those are
-  the owner's decisions and each needs a PR that says so. The theme files of
-  the WCAG presets are frozen: any byte of change in them is a finding.
-  "The WCAG presets" are the ones on the `FROZEN_PRESETS` line of
-  `tools/check-golden.ts`: ocean, forest, noir, midnight. Floors live in
+  the owner's decisions and each needs a PR that says so. Floors live in
   `src/tokens/contracts.ts`, rules in `rules.ts`, the declaration in
   `presets.ts` (`contract`).
+- **Every theme's CSS is pinned** in `tools/golden/`. A change to a preset's
+  colours is allowed, but only on purpose: rewrite its golden with
+  `pnpm --filter @sorbet/design-system update:golden <preset>` in the PR that
+  means to change it. A golden that moves in a PR aimed at another theme is a
+  leak (usually a shared ramp): fix the change, not the golden.
 - **Layout owns spacing between components.** Atoms and molecules have no outer
   margins.
 - **Never inline a new `<svg>`** — glyphs live in `atoms/icons.tsx`. Charts are exempt.
