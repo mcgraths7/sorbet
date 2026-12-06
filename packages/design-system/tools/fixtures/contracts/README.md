@@ -6,14 +6,15 @@ that would compare it with itself.
 
 | File | What it is | Made by |
 | --- | --- | --- |
-| `wcag-aa.triples.json` | Per mode, the ordered `[fg, bg, floor]` list `measureColors(mode, colors)` produced | commit `2d3b765`, run |
-| `wcag-aa.measurements.json` | All 700 measurements of the five presets: preset, mode, fg, bg, floor, actual, holds | commit `2d3b765`, run |
-| `rules.order.json` | `RULES` in order: `[fg, bg, mode or null]`, 86 entries | commit `2d3b765`, run |
-| `check-cvd.report.txt` | stdout of `node tools/check-cvd.ts`, `NO_COLOR=1` | commit `2d3b765`, run |
-| `check-contrast.report.txt` | stdout of `node tools/check-contrast.ts`, `NO_COLOR=1` | commit `2d3b765`, run |
+| `wcag-aa.triples.json` | Per mode, the ordered `[fg, bg, floor]` list `measureColors(mode, colors)` produced | baseline `5e1bf6b-minus-pastel`, run |
+| `wcag-aa.measurements.json` | All 650 measurements of the five presets: preset, mode, fg, bg, floor, actual, holds | baseline `5e1bf6b-minus-pastel`, run |
+| `rules.order.json` | `RULES` in order: `[fg, bg, mode or null]`, 81 entries | baseline `5e1bf6b-minus-pastel`, run |
+| `check-cvd.report.txt` | stdout of `node tools/check-cvd.ts`, `NO_COLOR=1` | baseline `5e1bf6b-minus-pastel`, run |
+| `check-contrast.report.txt` | stdout of `node tools/check-contrast.ts`, `NO_COLOR=1`, in the form 2d3b765 printed | baseline `5e1bf6b-minus-pastel`, run |
 | `simulate-cvd.json` | `simulateCvd` for 12 colours × 3 kinds | `simulate_cvd.py`, beside it |
 | `separation-clamp.json` | `separation` with a view, for 8 pairs whose simulated channel exceeds 1 before the clamp | `simulate_cvd.py`, beside it |
-| `record-fixtures.mts.txt` | The script that recorded the first five | the test author, 2026-10-04 |
+| `record-fixtures.mts.txt` | The script that recorded the first five from `2d3b765` | the test author, 2026-10-04 |
+| `record-minus-pastel.mts.txt`, `report-2d3b765-form.mts.txt` | The scripts that re-recorded them from `5e1bf6b-minus-pastel` | 2026-12-06, when the pastel series was reverted |
 
 ## Re-recording the first five
 
@@ -41,6 +42,43 @@ The last line prints nothing when the five files on disk are what `2d3b765`
 answers (checked this way on 2026-10-04). Copy a file across only when the
 intent is to change what the presets are held to: a change to one of these
 five in any other circumstance is exactly that, by accident.
+
+## The re-recording of 2026-12-06: `5e1bf6b-minus-pastel`
+
+The pastel series (#103, #104, #108, #130) was reverted, and with it what the
+presets are held to: the four `-solid` shape pairs and the two pressed-state
+pairs #103 added (`on-secondary` on `secondary-active`, `on-accent` on
+`accent-active`) leave `RULES`, and `primary` on `bg` returns to the `shape`
+tier. 70 pairs a mode became 65. That was the owner's decision, made in the
+pull request that reverted the series, and these five files changed in it.
+
+They were re-recorded the way this README asks, from OLD code, not from the
+code under test. `2d3b765` is not in the repository (it was on #128's branch,
+and the squash merge dropped it), so the baseline is the tree #128 landed on,
+`5e1bf6b`, with #108, #104 and #103 reverted on top of it. Its preset colours
+are identical, every token in both modes, to the reverted tree's.
+
+`5e1bf6b` predates `measureColors`, so `record-minus-pastel.mts.txt` is
+`record-fixtures.mts.txt` with that one function defined over the tree's own
+`RULES` and `worstCaseContrast`, and `report-2d3b765-form.mts.txt` rewrites
+that tree's `check-contrast` report into the form `2d3b765` printed. Run on
+unmodified `5e1bf6b`, the two reproduce all five of `2d3b765`'s files byte for
+byte, which is the evidence that they model it.
+
+```sh
+# from the repository root
+git worktree add --detach /tmp/sorbet-base 5e1bf6b
+git -C /tmp/sorbet-base revert --no-edit 5c0a26a   # _button.scss conflicts: either side; styles are not measured
+git -C /tmp/sorbet-base revert --no-edit 2a3b633 52eff00
+mkdir -p /tmp/sorbet-recorded
+cp packages/design-system/tools/fixtures/contracts/record-minus-pastel.mts.txt /tmp/record.mts
+cp packages/design-system/tools/fixtures/contracts/report-2d3b765-form.mts.txt /tmp/report.mts
+node /tmp/record.mts /tmp/sorbet-base/packages/design-system /tmp/sorbet-recorded
+node /tmp/report.mts /tmp/sorbet-recorded/wcag-aa.measurements.json /tmp/sorbet-recorded/check-contrast.report.txt /tmp/sorbet-recorded/check-contrast.report.txt
+diff -r /tmp/sorbet-recorded packages/design-system/tools/fixtures/contracts | grep -v '^Only in'
+```
+
+The last line prints nothing (checked this way on 2026-12-06).
 
 ## The two Python fixtures
 

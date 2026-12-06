@@ -419,9 +419,9 @@ comes from a contract (`contracts`, today one: `wcag-aa`), and every preset
 declares its contract per mode. The pairings — text on every surface, `on-*` on every solid (including
 hover/active), `-text` on page + subtle fills, links, strong borders, focus
 rings, text over the translucent scrim, and the eight chart marks. The list has
-86 entries, and 70 apply in each mode: 54 hold in both modes, and the 32
+81 entries, and 65 apply in each mode: 49 hold in both modes, and the 32
 chart-mark entries are split by mode — 16 in light and 16 in dark, because dark
-mode owes chart marks a lower floor. Every build measures all 70 for **every
+mode owes chart marks a lower floor. Every build measures all 65 for **every
 preset in both modes** and fails on any regression — and on any pair it could
 not measure, which is a failure rather than a skip:
 

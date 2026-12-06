@@ -1,0 +1,24 @@
+/**
+ * check-contrast.ts at 5e1bf6b prints RULES.length as its count and skips the
+ * translucent scrim pairs when it finds the tightest margin; at 2d3b765 it
+ * printed the pairs that apply in the mode, measured the scrim pairs too, and
+ * closed with the total. This rewrites the first form into the second from
+ * wcag-aa.measurements.json. Against unmodified 5e1bf6b it reproduces the
+ * check-contrast.report.txt 2d3b765 recorded byte for byte (checked 2026-12-06).
+ *
+ *   node report-2d3b765-form.mts <out>/wcag-aa.measurements.json <out>/check-contrast.report.txt <out>/check-contrast.report.txt
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+const [measurementsFile, reportIn, reportOut] = process.argv.slice(2) as [string, string, string];
+const rows = JSON.parse(readFileSync(measurementsFile, "utf8")).measurements as any[];
+const lines = readFileSync(reportIn, "utf8").split("\n");
+let preset = "";
+const out = lines.map((line) => {
+  const head = /^\s*(\w+)\s*$/.exec(line) ?? /^(?:\S+\s+)?(\w+)\b/.exec(line);
+  const m = /^(\s+)(light|dark)(\s+)all \d+ pairings pass \(tightest margin ×[\d.]+\)$/.exec(line);
+  if (!m) { const p = /^(sorbet|ocean|forest|noir|midnight)\b/i.exec(line); if (p) preset = p[1]!.toLowerCase(); return line; }
+  const mine = rows.filter((r) => r.preset === preset && r.mode === m[2]);
+  const tight = Math.min(...mine.filter((r) => r.actual !== null).map((r) => r.actual / r.floor));
+  return `${m[1]}${m[2]}${m[3]}all ${mine.length} pairings pass (tightest margin ×${tight.toFixed(2)})`;
+}).join("\n").replace("✓ WCAG AA contract holds for every preset in both modes\n", `✓ WCAG AA contract holds for every preset in both modes (${rows.length} pairings measured)\n`);
+writeFileSync(reportOut, out);

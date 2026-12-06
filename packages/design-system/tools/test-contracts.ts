@@ -36,9 +36,9 @@
  *     deficiency it has no view for, or the simulation loses its upper clamp.
  *
  * So the answers the OLD code gave are kept as fixtures, recorded by running
- * commit 2d3b765 (tools/fixtures/contracts/, see its README), and the new code
- * is held to them: the 70 [fg, bg, floor] triples of each mode in order, and
- * all 700 measurements of the shipped presets. Nothing in a fixture was
+ * the baseline 5e1bf6b-minus-pastel (tools/fixtures/contracts/, see its README), and the new code
+ * is held to them: the 65 [fg, bg, floor] triples of each mode in order, and
+ * all 650 measurements of the shipped presets. Nothing in a fixture was
  * computed by the code it checks. The simulation's fixture was computed in
  * another language (simulate_cvd.py) from the specification's text alone, and
  * so was the clamp's (separation-clamp.json).
@@ -95,7 +95,7 @@ function test(name: string, fn: () => void) {
   }
 }
 
-// ── the fixtures: what commit 2d3b765 answered ──────────────────────────────
+// ── the fixtures: what the baseline 5e1bf6b-minus-pastel answered ──────────────────────────────
 
 type Triple = [fg: string, bg: string, floor: number];
 interface Recorded {
@@ -116,11 +116,11 @@ const SIMULATED = (json("simulate-cvd.json") as { simulated: { color: string; ki
 // ── specification M4, typed in from its table (not read from the code) ──────
 
 const M4: { tier: Tier; kind: string; floor: Record<Mode, number>; perMode: number }[] = [
-  { tier: "text", kind: "text", floor: { light: 4.5, dark: 4.5 }, perMode: 42 },
+  { tier: "text", kind: "text", floor: { light: 4.5, dark: 4.5 }, perMode: 40 },
   { tier: "text-subtle", kind: "text", floor: { light: 3, dark: 3 }, perMode: 2 },
   { tier: "scrim", kind: "text", floor: { light: 4.5, dark: 4.5 }, perMode: 2 },
   { tier: "control-border", kind: "shape", floor: { light: 3, dark: 3 }, perMode: 2 },
-  { tier: "shape", kind: "shape", floor: { light: 3, dark: 3 }, perMode: 4 },
+  { tier: "shape", kind: "shape", floor: { light: 3, dark: 3 }, perMode: 1 },
   { tier: "focus", kind: "focus", floor: { light: 3, dark: 3 }, perMode: 2 },
   { tier: "chart", kind: "chart", floor: { light: 3, dark: 2.25 }, perMode: 16 },
 ];
@@ -129,8 +129,8 @@ const rowOf = (tier: Tier) => M4.find((row) => row.tier === tier)!;
 
 /**
  * The tier M4's "The pairs" column puts a pair in. `floor` is the pair's floor
- * AT 2d3b765 (from the fixture): the `text` tier is defined as "every rule
- * whose min is 4.5 at commit 2d3b765, except the two scrim pairs".
+ * AT 5e1bf6b-minus-pastel (from the fixture): the `text` tier is defined as "every rule
+ * whose min is 4.5 at the baseline 5e1bf6b-minus-pastel, except the two scrim pairs".
  */
 function tierOfPair(fg: string, bg: string, floor: number): Tier {
   const onPage = bg === "bg" || bg === "surface";
@@ -146,17 +146,17 @@ function tierOfPair(fg: string, bg: string, floor: number): Tier {
   if (fg === "focus-ring" && onPage) {
     return "focus";
   }
-  if ((fg === "primary-solid" && onPage) || ((fg === "secondary-solid" || fg === "accent-solid") && bg === "bg")) {
+  if (fg === "primary" && bg === "bg") {
     return "shape";
   }
   if (/^chart-[1-8]$/.test(fg) && onPage) {
     return "chart";
   }
-  assert.equal(floor, 4.5, `${fg} on ${bg} had a floor of ${floor} at 2d3b765 and is in none of M4's named tiers`);
+  assert.equal(floor, 4.5, `${fg} on ${bg} had a floor of ${floor} at 5e1bf6b-minus-pastel and is in none of M4's named tiers`);
   return "text";
 }
 const pairKey = (fg: string, bg: string) => `${fg} on ${bg}`;
-const FLOOR_AT_2D3B765 = new Map([...TRIPLES.light, ...TRIPLES.dark].map(([fg, bg, floor]) => [pairKey(fg, bg), floor]));
+const FLOOR_AT_BASELINE = new Map([...TRIPLES.light, ...TRIPLES.dark].map(([fg, bg, floor]) => [pairKey(fg, bg), floor]));
 /** The tier each recorded triple belongs to, per mode, in order. */
 const EXPECTED_TIERS: Record<Mode, Tier[]> = {
   light: TRIPLES.light.map(([fg, bg, floor]) => tierOfPair(fg, bg, floor)),
@@ -188,17 +188,17 @@ function throwsTypeError(fn: () => unknown, words: string[], what: string) {
   }
 }
 
-/** Check 5 (M4): each mode's ordered [fg, bg, floor] list is the one recorded from 2d3b765. */
+/** Check 5 (M4): each mode's ordered [fg, bg, floor] list is the one recorded from 5e1bf6b-minus-pastel. */
 function check5() {
   for (const mode of MODES) {
     for (const preset of Object.values(shipped)) {
-      assert.deepEqual(triplesOf(measureColors(mode, preset.colors[mode], WCAG)), TRIPLES[mode], `${preset.name}/${mode}: not the 70 triples of 2d3b765, in order`);
+      assert.deepEqual(triplesOf(measureColors(mode, preset.colors[mode], WCAG)), TRIPLES[mode], `${preset.name}/${mode}: not the 65 triples of 5e1bf6b-minus-pastel, in order`);
     }
     assert.deepEqual(triplesOf(measureColors(mode, undefined, WCAG)), TRIPLES[mode], `${mode}, with no colours at all`);
   }
 }
 
-/** The 700 (M4, M9.2): floor, verdict and order exactly; each ratio to 1e-9. */
+/** The 650 (M4, M9.2): floor, verdict and order exactly; each ratio to 1e-9. */
 function check700() {
   const now = Object.values(shipped).flatMap((preset) =>
     MODES.flatMap((mode) => measureColors(mode, preset.colors[mode], WCAG).map((pair) => ({ preset: preset.name, mode, ...pair }))));
@@ -211,7 +211,7 @@ function check700() {
       { preset: was.preset, mode: was.mode, fg: was.fg, bg: was.bg, floor: was.floor, holds: was.holds },
       where,
     );
-    assert.ok(near(pair.actual, was.actual, 1e-9), `${where}: measured ${pair.actual}, and 2d3b765 measured ${was.actual}`);
+    assert.ok(near(pair.actual, was.actual, 1e-9), `${where}: measured ${pair.actual}, and 5e1bf6b-minus-pastel measured ${was.actual}`);
   });
 }
 
@@ -359,20 +359,20 @@ console.log(styleText("bold", "the contract a preset is held to, as data:"));
 
 try {
   // ── the fixtures themselves ─────────────────────────────────────────────
-  test("M4 the fixtures are the contract M4 describes: 70 triples a mode, 700 measurements, and its table's count in every tier", () => {
-    assert.equal((json("wcag-aa.triples.json") as { recordedFrom: string }).recordedFrom, "2d3b765");
-    assert.equal((json("wcag-aa.measurements.json") as { recordedFrom: string }).recordedFrom, "2d3b765");
+  test("M4 the fixtures are the contract M4 describes: 65 triples a mode, 650 measurements, and its table's count in every tier", () => {
+    assert.equal((json("wcag-aa.triples.json") as { recordedFrom: string }).recordedFrom, "5e1bf6b-minus-pastel");
+    assert.equal((json("wcag-aa.measurements.json") as { recordedFrom: string }).recordedFrom, "5e1bf6b-minus-pastel");
     for (const mode of MODES) {
-      assert.equal(TRIPLES[mode].length, 70, `${mode}: triples`);
+      assert.equal(TRIPLES[mode].length, 65, `${mode}: triples`);
       for (const row of M4) {
         const at = EXPECTED_TIERS[mode].flatMap((tier, i) => (tier === row.tier ? [TRIPLES[mode][i]!] : []));
         assert.equal(at.length, row.perMode, `${mode}: M4 puts ${row.perMode} rules in ${row.tier}`);
-        assert.deepEqual([...new Set(at.map(([, , min]) => min))], [row.floor[mode]], `${mode}: every ${row.tier} pair had the floor M4 states, at 2d3b765`);
+        assert.deepEqual([...new Set(at.map(([, , min]) => min))], [row.floor[mode]], `${mode}: every ${row.tier} pair had the floor M4 states, at 5e1bf6b-minus-pastel`);
       }
     }
-    assert.equal(RECORDED.length, 700);
-    assert.equal(RULE_ORDER.length, 86);
-    assert.ok(RECORDED.every((row) => typeof row.actual === "number" && row.holds === true), "2d3b765 measured every pair of every shipped preset, and each held");
+    assert.equal(RECORDED.length, 650);
+    assert.equal(RULE_ORDER.length, 81);
+    assert.ok(RECORDED.every((row) => typeof row.actual === "number" && row.holds === true), "5e1bf6b-minus-pastel measured every pair of every shipped preset, and each held");
     // The measurements were recorded in the triples' order, five presets × two modes.
     const names = [...new Set(RECORDED.map((row) => row.preset))];
     assert.equal(names.length, 5);
@@ -383,7 +383,7 @@ try {
   });
 
   // ── M9.1: check 5 ───────────────────────────────────────────────────────
-  test("M4 check 5: each mode's [fg, bg, floor] list under wcag-aa is the list 2d3b765 produced — the same 70, in the same order, and nothing else", check5);
+  test("M4 check 5: each mode's [fg, bg, floor] list under wcag-aa is the list 5e1bf6b-minus-pastel produced — the same 65, in the same order, and nothing else", check5);
 
   test("M9.1 check 5 fails when a pair is added to RULES", () => {
     const extra = { fg: "link-hover", bg: "surface", tier: "text", why: "A pair planted by test-contracts.ts." } as Rule;
@@ -399,7 +399,7 @@ try {
   });
 
   test("M9.1 check 5 fails when a pair is removed from RULES", () => {
-    for (const at of [0, 12, 21, 53, 54, RULES.length - 1]) {
+    for (const at of [0, 12, 21, 48, 49, RULES.length - 1]) {
       withRules((rules) => rules.splice(at, 1), () => assert.throws(check5, `RULES[${at}] removed, and nothing noticed`));
     }
     check5();
@@ -418,8 +418,8 @@ try {
     check5();
   });
 
-  // ── M9.2: the 700 ───────────────────────────────────────────────────────
-  test("M4 the 700 measurements of the shipped presets are the ones 2d3b765 took: floor, verdict and order exactly, each ratio to 1e-9", check700);
+  // ── M9.2: the 650 ───────────────────────────────────────────────────────
+  test("M4 the 650 measurements of the shipped presets are the ones 5e1bf6b-minus-pastel took: floor, verdict and order exactly, each ratio to 1e-9", check700);
 
   // ── M9.3: the tiers, the rules, the contract's words ────────────────────
   test("M3 TIERS is every tier, in the order of the M4 table", () => {
@@ -458,23 +458,23 @@ try {
   test("M4 every rule is in the tier the table puts its pair in, and every tier has the table's count in each mode", () => {
     for (const rule of RULES) {
       const at = pairKey(rule.fg, rule.bg);
-      assert.ok(FLOOR_AT_2D3B765.has(at), `${at} was not a rule at 2d3b765`);
-      assert.equal(rule.tier, tierOfPair(rule.fg, rule.bg, FLOOR_AT_2D3B765.get(at)!), at);
+      assert.ok(FLOOR_AT_BASELINE.has(at), `${at} was not a rule at 5e1bf6b-minus-pastel`);
+      assert.equal(rule.tier, tierOfPair(rule.fg, rule.bg, FLOOR_AT_BASELINE.get(at)!), at);
     }
     for (const mode of MODES) {
       const applying = RULES.filter((rule) => rule.mode === undefined || rule.mode === mode);
-      assert.equal(applying.length, 70, `${mode}: rules that apply`);
+      assert.equal(applying.length, 65, `${mode}: rules that apply`);
       for (const row of M4) {
         assert.equal(applying.filter((rule) => rule.tier === row.tier).length, row.perMode, `${mode}: rules in ${row.tier}`);
       }
     }
   });
 
-  test("M4 RULES keeps its 86 entries in the order of 2d3b765, with the same fg, bg and mode on each: 54 with no mode, 16 light-only, 16 dark-only", () => {
+  test("M4 RULES keeps its 81 entries in the order of 5e1bf6b-minus-pastel, with the same fg, bg and mode on each: 49 with no mode, 16 light-only, 16 dark-only", () => {
     assert.deepEqual(RULES.map((rule) => [rule.fg, rule.bg, rule.mode ?? null]), RULE_ORDER);
-    assert.equal(RULES.length, 86);
+    assert.equal(RULES.length, 81);
     const count = (mode: Mode | undefined) => RULES.filter((rule) => rule.mode === mode).length;
-    assert.deepEqual([count(undefined), count("light"), count("dark")], [54, 16, 16]);
+    assert.deepEqual([count(undefined), count("light"), count("dark")], [49, 16, 16]);
   });
 
   test("M3 no rule carries a number or a kind: no `min` and no `kind` on any entry of RULES", () => {
@@ -612,10 +612,10 @@ try {
       assert.equal(contractOf(preset, "dark"), name);
       const failures = checkPreset(preset);
       assert.deepEqual(failures, checkColors("probe-preset", "dark", preset.colors.dark, name), "its failures are dark's under the dark contract, and light's under wcag-aa (none)");
-      assert.equal(failures.length, 42, "no ratio reaches 21.5: all 42 text pairs fail, in dark only");
+      assert.equal(failures.length, 40, "no ratio reaches 21.5: all 40 text pairs fail, in dark only");
       assert.ok(failures.every((failure) => failure.mode === "dark" && failure.min === 21.5));
       const mirrored = checkPreset(declaring({ light: name, dark: "wcag-aa" }));
-      assert.ok(mirrored.length === 42 && mirrored.every((failure) => failure.mode === "light" && failure.min === 21.5), "… and the other way round");
+      assert.ok(mirrored.length === 40 && mirrored.every((failure) => failure.mode === "light" && failure.min === 21.5), "… and the other way round");
     });
     assert.deepEqual(Object.values(shipped).flatMap(checkPreset), [], "the shipped presets, under the contracts they declare");
   });
@@ -643,11 +643,11 @@ try {
   }
 
   // ── M9.5: M6.1 to M6.7 ──────────────────────────────────────────────────
-  test("M6.1 wcag-aa measures every rule that applies in the mode — all 70 — in RULES order", () => {
+  test("M6.1 wcag-aa measures every rule that applies in the mode — all 65 — in RULES order", () => {
     for (const mode of MODES) {
       const applying = RULES.filter((rule) => rule.mode === undefined || rule.mode === mode);
       const pairs = measureColors(mode, colorsOf(mode), WCAG);
-      assert.equal(pairs.length, 70, mode);
+      assert.equal(pairs.length, 65, mode);
       assert.deepEqual(pairs.map((pair) => [pair.fg, pair.bg, pair.tier]), applying.map((rule) => [rule.fg, rule.bg, rule.tier]), mode);
     }
   });
@@ -657,7 +657,7 @@ try {
       withTiers((tiers) => delete tiers[row.tier], () => {
         for (const mode of MODES) {
           const kept = TRIPLES[mode].filter((_, i) => EXPECTED_TIERS[mode][i] !== row.tier);
-          assert.equal(kept.length, 70 - row.perMode);
+          assert.equal(kept.length, 65 - row.perMode);
           for (const preset of Object.values(shipped)) {
             const pairs = measureColors(mode, preset.colors[mode], WCAG);
             assert.deepEqual(triplesOf(pairs), kept, `${preset.name}/${mode} without ${row.tier}: the other tiers' pairs, in order, and none of its`);
@@ -682,7 +682,7 @@ try {
     for (const mode of MODES) {
       for (const record of [undefined, {}]) {
         const pairs = measureColors(mode, record, WCAG);
-        assert.equal(pairs.length, 70);
+        assert.equal(pairs.length, 65);
         assert.ok(pairs.every((pair) => pair.actual === null && pair.holds === false), `${mode}, record ${shown(record)}`);
       }
       const pairs = measureColors(mode, { ...colorsOf(mode), "focus-ring": "oklch(0.5 0.1 200)" } as Partial<SemanticColors>, WCAG);
@@ -817,7 +817,7 @@ try {
   });
 
   test("M6.6 holds is `actual !== null && actual >= min`, with min the CONTRACT's floor for the rule's tier in that mode", () => {
-    // Under wcag-aa, against the ratios 2d3b765 measured.
+    // Under wcag-aa, against the ratios 5e1bf6b-minus-pastel measured.
     let at = 0;
     for (const preset of Object.values(shipped)) {
       for (const mode of MODES) {
@@ -842,7 +842,7 @@ try {
               const min = pair.tier === "text" ? raised : was.floor;
               assert.equal(pair.min, min, `${preset.name}/${mode}: ${pairKey(pair.fg, pair.bg)} with text at ${raised}`);
               assert.equal(pair.holds, pair.actual !== null && pair.actual >= min, `${preset.name}/${mode}: ${pairKey(pair.fg, pair.bg)} at ${pair.actual} against ${min}`);
-              assert.equal(pair.holds, was.actual >= min, `${preset.name}/${mode}: ${pairKey(pair.fg, pair.bg)}, by the ratio 2d3b765 measured`);
+              assert.equal(pair.holds, was.actual >= min, `${preset.name}/${mode}: ${pairKey(pair.fg, pair.bg)}, by the ratio 5e1bf6b-minus-pastel measured`);
               fell += pair.holds ? 0 : 1;
             }
           }
@@ -975,7 +975,7 @@ try {
   });
 
   // ── M6.8: the callers ───────────────────────────────────────────────────
-  test("M6.8 the report prints exactly what it printed at 2d3b765", () => {
+  test("M6.8 the report prints exactly what it printed at 5e1bf6b-minus-pastel", () => {
     const run = node(["tools/check-contrast.ts"], pkgRoot);
     assert.equal(run.stderr, "");
     assert.equal(run.status, 0);
@@ -1222,7 +1222,7 @@ try {
     assert.deepEqual(callers, [], "a caller the specification does not name: the contract that uses these instruments is a later pull request");
   });
 
-  test("M7 the chart gate's report is identical, character for character, to the report at 2d3b765", () => {
+  test("M7 the chart gate's report is identical, character for character, to the report at 5e1bf6b-minus-pastel", () => {
     const run = node(["tools/check-cvd.ts"], pkgRoot);
     assert.equal(run.stderr, "");
     assert.equal(run.status, 0);
@@ -1290,7 +1290,7 @@ try {
     check5();
   });
 
-  test("M10.1 a contract whose tier map has a key that is not one of TIERS is refused everywhere, by a TypeError naming the contract and the key — `txet` for `text` never measures 28 pairs", () => {
+  test("M10.1 a contract whose tier map has a key that is not one of TIERS is refused everywhere, by a TypeError naming the contract and the key — `txet` for `text` never measures 25 pairs", () => {
     // The critical finding, as it was found: a copy of wcag-aa whose map says `txet` where it means `text`.
     const mistyped = wcagTiers();
     mistyped.txet = mistyped.text!;
@@ -1303,8 +1303,8 @@ try {
         } catch {
           // Refusing is the behaviour; the error itself is examined below.
         }
-        assert.equal(pairs, undefined, `${mode}: a contract that says txet for text measured ${pairs?.length} pairs (70 − 42 is 28) instead of refusing`);
-        assert.throws(() => checkColors("probe", mode, colorsOf(mode), name), `${mode}: checkColors reported on it — "no failures", over the 28 pairs that are not text`);
+        assert.equal(pairs, undefined, `${mode}: a contract that says txet for text measured ${pairs?.length} pairs (65 − 40 is 25) instead of refusing`);
+        assert.throws(() => checkColors("probe", mode, colorsOf(mode), name), `${mode}: checkColors reported on it — "no failures", over the 25 pairs that are not text`);
       }
       refusedEverywhere(name, ["txet"], "txet for text");
     });
@@ -1343,13 +1343,13 @@ try {
     for (const surface of RUNS) {
       test(`M10.1 ${surface.name}, when wcag-aa's tier map says txet for text: a non-zero exit and a TypeError naming wcag-aa and txet — no success line, nothing written`, () => {
         const run = surface.run(tree);
-        assert.ok(run.status !== 0 && run.status !== null, `${surface.name} exited ${run.status} over a contract that holds 28 pairs of 70:\n${run.stdout}\n${run.stderr}`);
+        assert.ok(run.status !== 0 && run.status !== null, `${surface.name} exited ${run.status} over a contract that holds 25 pairs of 65:\n${run.stdout}\n${run.stderr}`);
         // A failure that is not this TypeError is a surface that got PAST the contract (a gate, as far as writing into a copy with nowhere to write).
         for (const word of ["TypeError", "wcag-aa", "txet"]) {
           assert.ok(run.stderr.includes(word), `${surface.name} did not refuse the contract: it failed, and not with a TypeError that says "${word}":\n${run.stderr.slice(0, 600)}`);
         }
         assert.doesNotMatch(run.stdout, /holds/, `${surface.name} said the contract holds`);
-        assert.doesNotMatch(`${run.stdout}${run.stderr}`, /\b28\b/, `${surface.name} measured 28 pairings`);
+        assert.doesNotMatch(`${run.stdout}${run.stderr}`, /(?<![\d.:])25\b/, `${surface.name} measured 25 pairings`);
         assert.ok(!surface.wrote(tree), `${surface.name} wrote its output`);
       });
     }
@@ -1362,7 +1362,7 @@ try {
     withRaw("probe-alias", { calibratedFor: "Nobody: a probe.", tiers: wcagTiers() }, (name) => refusedEverywhere(name, [], "registered as probe-alias, with no name"));
     // The probe is sound: the same contract under its own name is accepted.
     withRaw("probe-alias", { name: "probe-alias", calibratedFor: "Nobody: a probe.", tiers: wcagTiers() }, (name) => {
-      assert.equal(measureColors("light", colorsOf("light"), name).length, 70);
+      assert.equal(measureColors("light", colorsOf("light"), name).length, 65);
       assert.equal(contractOf(declaring({ light: name, dark: name }), "dark"), name);
     });
     const wcag = book[WCAG] as unknown as { name: unknown };
@@ -1452,7 +1452,7 @@ try {
         for (const mode of MODES) {
           assert.equal(floorFor(name, "text", mode), min, `a floor of ${min}, ${mode}`);
           const pairs = measureColors(mode, colorsOf(mode), name);
-          assert.equal(pairs.length, 58);
+          assert.equal(pairs.length, 56);
           assert.ok(pairs.filter((pair) => pair.tier === "text").every((pair) => pair.min === min && pair.holds));
         }
         assert.equal(floorFor(name, "chart", "light"), min);
@@ -1497,8 +1497,8 @@ try {
     });
     // The two real modes, and no mode at all, are what they were.
     withRules((rules) => rules.push({ ...planted("light"), mode: "light" }), () => {
-      assert.equal(measureColors("light", colorsOf("light"), WCAG).length, 71);
-      assert.equal(measureColors("dark", colorsOf("dark"), WCAG).length, 70);
+      assert.equal(measureColors("light", colorsOf("light"), WCAG).length, 66);
+      assert.equal(measureColors("dark", colorsOf("dark"), WCAG).length, 65);
     });
     check5();
   });
@@ -1662,11 +1662,11 @@ try {
         for (const { preset, mode, summary, rows } of said) {
           if (preset === declarer && mode === declaredMode) {
             assert.doesNotMatch(summary, /\bpass\b/, `${report.name}: ${preset}/${mode} is held to a text floor of 21.5 and passes`);
-            assert.match(summary, /\b42\b/, `${report.name}: ${preset}/${mode} should fail its 42 text pairs, and says: ${summary}`);
-            assert.equal(rows.length, 42, `${report.name}: ${preset}/${mode} failure rows`);
+            assert.match(summary, /\b40\b/, `${report.name}: ${preset}/${mode} should fail its 40 text pairs, and says: ${summary}`);
+            assert.equal(rows.length, 40, `${report.name}: ${preset}/${mode} failure rows`);
             assert.ok(rows.every((row) => row.includes("21.5")), `${report.name}: a failure row of ${preset}/${mode} not against 21.5:\n${rows.join("\n")}`);
           } else {
-            assert.match(summary, /^all 70 pairings pass\b/, `${report.name}: ${preset}/${mode} declares wcag-aa and holds it, and the report says: ${summary}`);
+            assert.match(summary, /^all 65 pairings pass\b/, `${report.name}: ${preset}/${mode} declares wcag-aa and holds it, and the report says: ${summary}`);
             assert.deepEqual(rows, [], `${report.name}: ${preset}/${mode}`);
           }
         }
@@ -1678,10 +1678,10 @@ try {
         assert.doesNotMatch(run.stderr, /TypeError|ReferenceError|SyntaxError/, `${gate.name} crashed on the planted contract (the plant, or a surface that decides by CONTRACT_NAMES — M10.11):\n${run.stderr}`);
         assert.ok(run.status !== 0 && run.status !== null, `${gate.name} exited ${run.status}: it judged ${declarer}/${declaredMode} by something other than the contract ${declarer} declares\n${run.stdout}\n${run.stderr}`);
         const named = [...run.stderr.matchAll(/^\s*([a-z]+)\/(light|dark): .*$/gm)];
-        assert.equal(named.length, 42, `${gate.name}: the 42 text pairs of ${declarer}/${declaredMode}\n${run.stderr}`);
+        assert.equal(named.length, 40, `${gate.name}: the 40 text pairs of ${declarer}/${declaredMode}\n${run.stderr}`);
         assert.deepEqual([...new Set(named.map((row) => `${row[1]}/${row[2]}`))], [`${declarer}/${declaredMode}`], `${gate.name} names another preset or mode`);
         assert.ok(named.every((row) => row[0].includes("21.5")), `${gate.name}: a failure not against 21.5`);
-        assert.ok(run.stderr.includes("42 contrast failure(s)"), run.stderr);
+        assert.ok(run.stderr.includes("40 contrast failure(s)"), run.stderr);
         assert.ok(!gate.wrote(tree), `${gate.name} wrote its output`);
       });
     }
@@ -1928,7 +1928,7 @@ try {
       for (const mode of MODES) {
         assert.equal(contractOf(preset, mode), name, `contractOf, ${mode}`);
         assert.equal(floorFor(name, "text", mode), 4.5);
-        assert.equal(measureColors(mode, colorsOf(mode), name).length, 70);
+        assert.equal(measureColors(mode, colorsOf(mode), name).length, 65);
         assert.deepEqual(checkColors("probe", mode, colorsOf(mode), name), []);
       }
       assert.deepEqual(checkPreset(preset), []);
@@ -2023,7 +2023,7 @@ try {
 }
 
 if (failed.length > 0) {
-  console.error(styleText("red", `\n✗ ${failed.length} of ${ran} contract checks failed: a preset is no longer held to exactly the contract it was held to at 2d3b765, or the mechanism lets a bad contract read as a pass.`));
+  console.error(styleText("red", `\n✗ ${failed.length} of ${ran} contract checks failed: a preset is no longer held to exactly the contract it was held to at 5e1bf6b-minus-pastel, or the mechanism lets a bad contract read as a pass.`));
   process.exit(1);
 }
 // A run that tested nothing must not read as a pass.
@@ -2031,4 +2031,4 @@ if (ran < 110) {
   console.error(styleText("red", `\n✗ only ${ran} contract checks ran`));
   process.exit(1);
 }
-console.log(styleText("green", `✓ every preset is held to the contract it declares, and that contract is the one 2d3b765 enforced: ${ran} checks`));
+console.log(styleText("green", `✓ every preset is held to the contract it declares, and that contract is the one 5e1bf6b-minus-pastel enforced: ${ran} checks`));

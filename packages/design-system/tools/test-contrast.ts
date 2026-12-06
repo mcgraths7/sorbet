@@ -224,7 +224,7 @@ const TAMPERS: Tamper[] = [
   // …in the same mode as five measured failures, so one summary line has to carry both counts.
   { preset: "midnight", mode: "dark", token: "text-muted", value: "#000000" },
   // A thousandth under its floor (4.4990 on sorbet's page, floor 4.5). Two decimals print "4.50 < 4.5".
-  { preset: "sorbet", mode: "light", token: "link-hover", value: "#d92360" },
+  { preset: "sorbet", mode: "light", token: "link-hover", value: "#da235c" },
 ];
 
 const broken = structuredClone(presets) as Presets;
