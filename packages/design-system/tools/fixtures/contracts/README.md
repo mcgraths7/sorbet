@@ -7,10 +7,7 @@ that would compare it with itself.
 | File | What it is | Made by |
 | --- | --- | --- |
 | `wcag-aa.triples.json` | Per mode, the ordered `[fg, bg, floor]` list `measureColors(mode, colors)` produced | baseline `5e1bf6b-minus-pastel`, run |
-| `wcag-aa.measurements.json` | All 650 measurements of the five presets: preset, mode, fg, bg, floor, actual, holds | baseline `5e1bf6b-minus-pastel`, run |
 | `rules.order.json` | `RULES` in order: `[fg, bg, mode or null]`, 81 entries | baseline `5e1bf6b-minus-pastel`, run |
-| `check-cvd.report.txt` | stdout of `node tools/check-cvd.ts`, `NO_COLOR=1` | baseline `5e1bf6b-minus-pastel`, run |
-| `check-contrast.report.txt` | stdout of `node tools/check-contrast.ts`, `NO_COLOR=1`, in the form 2d3b765 printed | baseline `5e1bf6b-minus-pastel`, run |
 | `simulate-cvd.json` | `simulateCvd` for 12 colours × 3 kinds | `simulate_cvd.py`, beside it |
 | `separation-clamp.json` | `separation` with a view, for 8 pairs whose simulated channel exceeds 1 before the clamp | `simulate_cvd.py`, beside it |
 | `record-fixtures.mts.txt` | The script that recorded the first five from `2d3b765` | the test author, 2026-10-04 |
@@ -79,6 +76,18 @@ diff -r /tmp/sorbet-recorded packages/design-system/tools/fixtures/contracts | g
 ```
 
 The last line prints nothing (checked this way on 2026-12-06).
+
+## Removed 2026-12-06: the colour snapshots
+
+`wcag-aa.measurements.json` (every measured ratio of every preset) and the two
+report transcripts (`check-contrast.report.txt`, `check-cvd.report.txt`) were
+the #128 refactor's proof that no measurement moved. With that refactor
+landed, they had become a second colour snapshot of every preset on top of the
+goldens, and failed any deliberate theme change. They were deleted when sorbet
+became a candy-shop theme. The goldens pin every theme's colours, and the
+contrast and CVD gates check every ratio against its floor on every build. The
+recorders above still write all five files; only the two that hold no colours
+(`wcag-aa.triples.json`, `rules.order.json`) are kept.
 
 ## The two Python fixtures
 

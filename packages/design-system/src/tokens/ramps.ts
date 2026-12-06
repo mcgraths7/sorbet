@@ -82,11 +82,17 @@ const specs = {
   grape: { hue: 320, chroma: 0.2 },
   fuchsia: { hue: 336, chroma: 0.21 },
   raspberry: { hue: 356, chroma: 0.2 },
+  // sorbet's candy-shop brand: bubblegum, limeade and grape soda. Their own
+  // ramps, so retuning sorbet can never re-pick another preset's colours.
+  bubblegum: { hue: 355, chroma: 0.24, drift: -4 },
+  limeade: { hue: 135, chroma: 0.22, drift: -6 },
+  grapesoda: { hue: 305, chroma: 0.24 },
   // neutrals (tinted grays)
   gray: { hue: 260, chroma: 0.008 },
   slate: { hue: 257, chroma: 0.024 },
   sand: { hue: 78, chroma: 0.016 },
   mauve: { hue: 345, chroma: 0.014 },
+  blush: { hue: 350, chroma: 0.016 },
 } satisfies Record<string, RampSpec>;
 
 export type RampName = keyof typeof specs;
@@ -95,4 +101,4 @@ export const ramps: Record<RampName, Ramp> = Object.fromEntries(
   Object.entries(specs).map(([name, spec]) => [name, makeRamp(spec)]),
 ) as Record<RampName, Ramp>;
 
-export const NEUTRAL_RAMPS = ["gray", "slate", "sand", "mauve"] as const satisfies readonly RampName[];
+export const NEUTRAL_RAMPS = ["gray", "slate", "sand", "mauve", "blush"] as const satisfies readonly RampName[];
