@@ -1047,7 +1047,7 @@ try {
     }
   });
 
-  test("M8 the list of frozen themes in check-golden.ts is not derived from a preset's contract", () => {
+  test("M8 the golden gate in check-golden.ts does not read a preset's contract", () => {
     assert.doesNotMatch(code(join(pkgRoot, "tools", "check-golden.ts")), /\bcontractOf\b|\.contract\b|\bcontracts\b/);
   });
 

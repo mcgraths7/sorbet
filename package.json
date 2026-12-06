@@ -14,7 +14,6 @@
     "check:contrast": "pnpm --filter @sorbet/design-system check:contrast",
     "check:client": "pnpm --filter @sorbet/component-library check:client",
     "check:golden": "pnpm --filter @sorbet/design-system check:golden",
-    "check:golden:base": "pnpm --filter @sorbet/design-system check:golden:base",
     "test:golden": "pnpm --filter @sorbet/design-system test:golden",
     "test:contrast": "pnpm --filter @sorbet/design-system test:contrast",
     "test:contracts": "pnpm --filter @sorbet/design-system test:contracts",
