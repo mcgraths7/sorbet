@@ -38,7 +38,11 @@
   // ----- fills -------------------------------------------------------------
   // default = solid primary
   background-color: clr(primary);
-  color: clr(on-primary);
+  color: var(--button-ink);
+
+  // The label's colour, which a loading spinner also paints (the label itself
+  // goes transparent while loading). Every variant re-points it.
+  --button-ink: #{clr(on-primary)};
   // `--edge` is the colour the falloff is tinted with: each filled variant
   // re-points it at its own fill, so a pink button never casts a teal shadow.
   // A hue-matched falloff reads as the fill's own edge softening into the
@@ -78,7 +82,8 @@
       --edge: #{clr($variant)};
 
       background-color: clr($variant);
-      color: clr(on-#{$variant});
+
+      --button-ink: #{clr(on-#{$variant})};
 
       &:hover:not(:disabled, [aria-disabled="true"]) {
         background-color: clr(#{$variant}-hover);
@@ -100,7 +105,8 @@
     @include flat-elevation;
 
     background-color: clr(primary-subtle);
-    color: clr(primary-text);
+
+    --button-ink: #{clr(primary-text)};
 
     &:hover:not(:disabled, [aria-disabled="true"]),
     &:active:not(:disabled, [aria-disabled="true"]) {
@@ -120,7 +126,8 @@
     --shadow-press: #{$ring};
 
     background-color: transparent;
-    color: clr(text);
+
+    --button-ink: #{clr(text)};
 
     &:hover:not(:disabled, [aria-disabled="true"]),
     &:active:not(:disabled, [aria-disabled="true"]) {
@@ -135,7 +142,8 @@
     @include flat-elevation;
 
     background-color: transparent;
-    color: clr(text-muted);
+
+    --button-ink: #{clr(text-muted)};
 
     &:hover:not(:disabled, [aria-disabled="true"]),
     &:active:not(:disabled, [aria-disabled="true"]) {
@@ -150,7 +158,9 @@
     @include flat-elevation;
 
     background-color: transparent;
-    color: clr(link);
+
+    --button-ink: #{clr(link)};
+
     padding-inline: space(1);
     block-size: auto;
     text-decoration: underline;
@@ -214,7 +224,7 @@
       margin: auto;
       border-radius: radius(full);
       border: 2px solid transparent;
-      border-block-start-color: clr(on-primary);
+      border-block-start-color: var(--button-ink, #{clr(on-primary)});
       animation: sb-spin 0.7s linear infinite;
     }
   }
