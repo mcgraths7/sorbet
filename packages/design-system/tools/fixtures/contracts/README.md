@@ -6,14 +6,15 @@ that would compare it with itself.
 
 | File | What it is | Made by |
 | --- | --- | --- |
-| `wcag-aa.triples.json` | Per mode, the ordered `[fg, bg, floor]` list `measureColors(mode, colors)` produced | commit `2d3b765`, run |
-| `wcag-aa.measurements.json` | All 700 measurements of the five presets: preset, mode, fg, bg, floor, actual, holds | commit `2d3b765`, run |
-| `rules.order.json` | `RULES` in order: `[fg, bg, mode or null]`, 86 entries | commit `2d3b765`, run |
-| `check-cvd.report.txt` | stdout of `node tools/check-cvd.ts`, `NO_COLOR=1` | commit `2d3b765`, run |
-| `check-contrast.report.txt` | stdout of `node tools/check-contrast.ts`, `NO_COLOR=1` | commit `2d3b765`, run |
+| `wcag-aa.triples.json` | Per mode, the ordered `[fg, bg, floor]` list `measureColors(mode, colors)` produced | baseline `5e1bf6b-minus-pastel`, run |
+| `wcag-aa.measurements.json` | All 650 measurements of the five presets: preset, mode, fg, bg, floor, actual, holds | baseline `5e1bf6b-minus-pastel`, run |
+| `rules.order.json` | `RULES` in order: `[fg, bg, mode or null]`, 81 entries | baseline `5e1bf6b-minus-pastel`, run |
+| `check-cvd.report.txt` | stdout of `node tools/check-cvd.ts`, `NO_COLOR=1` | baseline `5e1bf6b-minus-pastel`, run |
+| `check-contrast.report.txt` | stdout of `node tools/check-contrast.ts`, `NO_COLOR=1`, in the form 2d3b765 printed | baseline `5e1bf6b-minus-pastel`, run |
 | `simulate-cvd.json` | `simulateCvd` for 12 colours × 3 kinds | `simulate_cvd.py`, beside it |
 | `separation-clamp.json` | `separation` with a view, for 8 pairs whose simulated channel exceeds 1 before the clamp | `simulate_cvd.py`, beside it |
-| `record-fixtures.mts.txt` | The script that recorded the first five | the test author, 2026-10-04 |
+| `record-fixtures.mts.txt` | The script that recorded the first five from `2d3b765` | the test author, 2026-10-04 |
+| `record-minus-pastel.mts.txt`, `report-2d3b765-form.mts.txt` | The scripts that re-recorded them from `5e1bf6b-minus-pastel` | 2026-12-06, when the pastel series was reverted |
 
 ## Re-recording the first five
 
@@ -42,6 +43,43 @@ answers (checked this way on 2026-10-04). Copy a file across only when the
 intent is to change what the presets are held to: a change to one of these
 five in any other circumstance is exactly that, by accident.
 
+## The re-recording of 2026-12-06: `5e1bf6b-minus-pastel`
+
+The pastel series (#103, #104, #108, #130) was reverted, and with it what the
+presets are held to: the four `-solid` shape pairs and the two pressed-state
+pairs #103 added (`on-secondary` on `secondary-active`, `on-accent` on
+`accent-active`) leave `RULES`, and `primary` on `bg` returns to the `shape`
+tier. 70 pairs a mode became 65. That was the owner's decision, made in the
+pull request that reverted the series, and these five files changed in it.
+
+They were re-recorded the way this README asks, from OLD code, not from the
+code under test. `2d3b765` is not in the repository (it was on #128's branch,
+and the squash merge dropped it), so the baseline is the tree #128 landed on,
+`5e1bf6b`, with #108, #104 and #103 reverted on top of it. Its preset colours
+are identical, every token in both modes, to the reverted tree's.
+
+`5e1bf6b` predates `measureColors`, so `record-minus-pastel.mts.txt` is
+`record-fixtures.mts.txt` with that one function defined over the tree's own
+`RULES` and `worstCaseContrast`, and `report-2d3b765-form.mts.txt` rewrites
+that tree's `check-contrast` report into the form `2d3b765` printed. Run on
+unmodified `5e1bf6b`, the two reproduce all five of `2d3b765`'s files byte for
+byte, which is the evidence that they model it.
+
+```sh
+# from the repository root
+git worktree add --detach /tmp/sorbet-base 5e1bf6b
+git -C /tmp/sorbet-base revert --no-edit 5c0a26a   # _button.scss conflicts: either side; styles are not measured
+git -C /tmp/sorbet-base revert --no-edit 2a3b633 52eff00
+mkdir -p /tmp/sorbet-recorded
+cp packages/design-system/tools/fixtures/contracts/record-minus-pastel.mts.txt /tmp/record.mts
+cp packages/design-system/tools/fixtures/contracts/report-2d3b765-form.mts.txt /tmp/report.mts
+node /tmp/record.mts /tmp/sorbet-base/packages/design-system /tmp/sorbet-recorded
+node /tmp/report.mts /tmp/sorbet-recorded/wcag-aa.measurements.json /tmp/sorbet-recorded/check-contrast.report.txt /tmp/sorbet-recorded/check-contrast.report.txt
+diff -r /tmp/sorbet-recorded packages/design-system/tools/fixtures/contracts | grep -v '^Only in'
+```
+
+The last line prints nothing (checked this way on 2026-12-06).
+
 ## The two Python fixtures
 
 `simulate-cvd.json` and `separation-clamp.json` are different: nothing computed
@@ -58,35 +96,3 @@ values has a channel above 1 after the simulation matrix, so a simulation that
 lost its upper clamp reproduced all twelve. Each row carries the answer
 (`separation`) and what an unclamped simulation would say (`unclamped`); the
 script refuses a pair where the two are closer than 0.01.
-
-## The legibility fixtures (PR 2, step 2.1)
-
-`docs/pastel-legibility-evidence/legibility-spec.md` (revision 3.1) is the
-specification; these hold `tools/test-contracts.ts`'s step-2.1 tests to it. None
-was produced by the code under test.
-
-| File | What it is | Made by |
-| --- | --- | --- |
-| `legibility-values.json` | §3: the 69 roles (L12) and 20 optional tokens (L15) per mode, in L14's order; L15's fallbacks; §5.2's edges per mode (L45); `buttonLabel` (L19) | transcribed from the spec by `transcribe-legibility-spec.mjs.txt` |
-| `legibility-appendix-a.json` | L61's floors; appendix A's 191 rules with what each measures per mode; appendix B's breakdown of the 22 edge rules | the same |
-| `sorbet-as-shipped.json` | §10's known-bad fixture (L81): sorbet's colours as `e24df74` ships them, and L81's container edge | recorded from `e24df74` by `record-legibility-fixtures.mts.txt` (the edge typed in from L81) |
-| `wcag-aa.at-e24df74.json` | L1, L2: `contracts["wcag-aa"]` and the first 86 rules (fg, bg, tier, why, mode) as `e24df74` has them | recorded the same way |
-| `goldens.at-e24df74.json` | L97, L98: sorbet's golden theme file as `e24df74` has it (the base of step 2.2's and 2.6's allowed diffs), and the sha256 of each frozen golden | recorded the same way |
-| `step-2.4-untouched.json` | Step 2.4 acceptance #3: the sha256 of every file under `packages/component-library/src` and `packages/design-system/src/behaviors` at `e6fd3d5` (step 2.3), which step 2.4 may not change. Narrowed by legibility-spec.md L183 #49, not retired: from step 2.5 the eight files step 2.5 names under `packages/component-library/src` may change, and no file may be added or removed; step 2.7 removes `organisms/token-studio.tsx` the same way. Never re-recorded | hashed from the working tree after `git diff --quiet e6fd3d5` on both directories and no untracked file there |
-| `compiled.at-e24df74.css` | L148: e24df74's stylesheet compiled with the repo's sass, so a new ring, bar or line's fallback can be held to the element's old value exactly | recorded by `record-e24df74-styles.mts.txt` |
-| `state-box-shadow-sites.at-e24df74.json` | L154 (1) as L162 (b) rules it: the sites the COMPILED check of L153 finds in e24df74's stylesheet, allowing nothing — 22 state selectors, `{ selector, property, value }`. The test reproduces the list from `compiled.at-e24df74.css` with its own check | recorded the same way |
-
-**The two transcribed files follow the spec, not the code.** If the spec is
-revised, re-run the transcriber (`node --input-type=module - <repo root> <
-transcribe-legibility-spec.mjs.txt`); the test runs it with `--check` and fails
-while the two disagree. The transcriber also checks the spec against itself
-(L45's all-round marks against L47's rule, appendix A's headings against L61,
-the rule numbers against L67), and holds `sorbet-as-shipped.json`'s edge to
-L81's table. Every figure transcribed is then recomputed by the test's own
-arithmetic, written from the spec's words.
-
-**The three recorded files are e24df74's behaviour** and, like the five above, are
-never re-recorded from a later tree: `sorbet-as-shipped.json` is not edited
-after recording (L85). The recorder's header says how to run it on a checkout
-of `e24df74`.
-

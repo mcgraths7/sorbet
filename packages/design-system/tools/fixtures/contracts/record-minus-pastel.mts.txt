@@ -1,0 +1,66 @@
+/**
+ * Re-records the five contract fixtures for the baseline "5e1bf6b-minus-pastel":
+ * the tree #128 landed on (5e1bf6b, the parent of d1c4fd7) with the pastel
+ * series reverted (5c0a26a #108, 2a3b633 #104, 52eff00 #103, in that order).
+ *
+ * 2d3b765, the commit the first recording ran against, was on #128's branch
+ * and did not survive the squash merge. 5e1bf6b predates `measureColors`, so
+ * this is record-fixtures.mts.txt with one change: `measureColors(mode, colors)`
+ * as 2d3b765 had it is defined here over that tree's RULES and
+ * `worstCaseContrast` — every rule of the mode, in RULES order, nothing skipped.
+ * Run against unmodified 5e1bf6b, it reproduces the four JSON/CVD fixtures
+ * 2d3b765 recorded byte for byte (checked 2026-12-06); check-contrast.report.txt
+ * then needs report-2d3b765-form.mts.txt, beside it.
+ *
+ *   node record-minus-pastel.mts <tree>/packages/design-system <out dir>
+ */
+import { spawnSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { stripVTControlCharacters } from "node:util";
+
+const [pkg, out] = process.argv.slice(2) as [string, string];
+const { presets, RULES } = await import(join(pkg, "src/tokens/index.ts"));
+const { worstCaseContrast } = await import(join(pkg, "src/tokens/color.ts"));
+// Shim: 2d3b765's measureColors(mode, colors) — every rule of the mode, in RULES order, nothing skipped.
+const measureColors = (mode: string, colors: any) => RULES.filter((r: any) => !r.mode || r.mode === mode).map((r: any) => {
+  const actual = worstCaseContrast(colors[r.fg], colors[r.bg]);
+  return { fg: r.fg, bg: r.bg, min: r.min, actual, holds: actual !== null && actual >= r.min };
+});
+const MODES = ["light", "dark"];
+const from = "5e1bf6b-minus-pastel";
+
+const triples: Record<string, unknown> = { recordedFrom: from, how: "measureColors(mode, presets.sorbet.colors[mode]) at that commit; each entry is [fg, bg, floor]" };
+for (const mode of MODES) {
+  const lists = Object.values(presets).map((p: any) => measureColors(mode, p.colors[mode]).map((m: any) => [m.fg, m.bg, m.min]));
+  for (const l of lists) {
+    if (JSON.stringify(l) !== JSON.stringify(lists[0])) throw new Error("the list depends on the preset");
+  }
+  triples[mode] = lists[0];
+}
+const compact = (rows: unknown[]) => `[\n${rows.map((r) => `    ${JSON.stringify(r)}`).join(",\n")}\n  ]`;
+writeFileSync(join(out, "wcag-aa.triples.json"),
+  `{\n  "recordedFrom": ${JSON.stringify(from)},\n  "how": ${JSON.stringify(triples.how)},\n  "light": ${compact(triples.light as unknown[])},\n  "dark": ${compact(triples.dark as unknown[])}\n}\n`);
+
+const rows: unknown[] = [];
+for (const p of Object.values(presets) as any[]) {
+  for (const mode of MODES) {
+    for (const m of measureColors(mode, p.colors[mode])) {
+      rows.push({ preset: p.name, mode, fg: m.fg, bg: m.bg, floor: m.min, actual: m.actual, holds: m.holds });
+    }
+  }
+}
+writeFileSync(join(out, "wcag-aa.measurements.json"),
+  `{\n  "recordedFrom": ${JSON.stringify(from)},\n  "how": "measureColors(mode, preset.colors[mode]) at that commit, presets in Object.values(presets) order, light then dark",\n  "measurements": ${compact(rows)}\n}\n`);
+
+writeFileSync(join(out, "rules.order.json"),
+  `{\n  "recordedFrom": ${JSON.stringify(from)},\n  "how": "RULES at that commit, in order; each entry is [fg, bg, mode or null]",\n  "rules": ${compact(RULES.map((r: any) => [r.fg, r.bg, r.mode ?? null]))}\n}\n`);
+
+const { FORCE_COLOR: _f, ...inherited } = process.env;
+for (const [tool, file] of [["tools/check-cvd.ts", "check-cvd.report.txt"], ["tools/check-contrast.ts", "check-contrast.report.txt"]] as const) {
+  const run = spawnSync(process.execPath, [tool], { cwd: pkg, encoding: "utf8", env: { ...inherited, NO_COLOR: "1" } });
+  if (run.status !== 0 || run.stderr !== "") throw new Error(`${tool}: ${run.status} ${run.stderr}`);
+  if (stripVTControlCharacters(run.stdout) !== run.stdout) throw new Error("colour codes in the output");
+  writeFileSync(join(out, file), run.stdout);
+}
+console.log(rows.length, "measurements;", (triples.light as unknown[]).length, (triples.dark as unknown[]).length, "triples;", RULES.length, "rules");

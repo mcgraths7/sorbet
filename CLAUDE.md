@@ -16,7 +16,7 @@ when the task needs them — see `.claude/README.md` for why it is built this wa
 | Apply `.sb-*` classes to markup; port a page off another framework | **sorbet-classes** |
 | Add a component, or promote an app-local one into the library | **add-component** |
 | Add or change a spacing/type/radius/shadow/duration/z token | **add-token** |
-| Add a preset, change a theme's colours, work on the `-solid` split | **author-theme** |
+| Add a preset, change a theme's colours | **author-theme** |
 | A contrast gate is failing the build | **debug-contrast** |
 | Commit, split the work, run the gates, open the PR | **ship-change** |
 | Audit a diff against the structural contracts | `contract-auditor` subagent |
@@ -29,11 +29,9 @@ so it replaces a tree scan rather than adding to it.
 - `packages/design-system` (`@sorbet/design-system`) — framework-agnostic core.
   - `src/tokens/` — TS source of truth. `color.ts` (OKLCH→sRGB + WCAG maths),
     `ramps.ts`, `scales.ts` (dimensions, incl. the `misc` map), `semantics.ts`
-    (the contrast-driven builder of the four WCAG presets; sorbet's records are
-    typed in `presets.ts`), `presets.ts` (sorbet|ocean|forest|noir|midnight),
-    `charts.ts` (8-slot CVD-validated palettes), `edges.ts` (shadows as data,
-    and what an edge measures), `seams.ts` (the optional colour tokens and
-    their fallbacks), `rules.ts` (which pairs are measured, each with a tier),
+    (the contrast-driven semantic colour builder), `presets.ts`
+    (sorbet|ocean|forest|noir|midnight), `charts.ts` (8-slot CVD-validated
+    palettes), `rules.ts` (which pairs are measured, each with a tier),
     `contracts.ts` (**the floors each tier owes**; every preset declares a
     contract per mode in `presets.ts`).
   - `src/styles/` — Sass, atomic layers loaded into CSS cascade layers via
@@ -73,16 +71,17 @@ These hold on every task, which is why they are here and not in a skill:
   compile time. App code and the playground are the opposite: raw is correct there.
 - **A preset's declared contract is binding.** Never lower a floor, drop a rule,
   or change which contract a preset declares to get a green build. Those are
-  the owner's decisions and each needs a PR that says so. The theme files of
-  the WCAG presets are frozen: any byte of change in them is a finding.
-  "The WCAG presets" are the ones on the `FROZEN_PRESETS` line of
-  `tools/check-golden.ts`: ocean, forest, noir, midnight. Floors live in
+  the owner's decisions and each needs a PR that says so. Floors live in
   `src/tokens/contracts.ts`, rules in `rules.ts`, the declaration in
   `presets.ts` (`contract`).
+- **Every theme's CSS is pinned** in `tools/golden/`. A change to a preset's
+  colours is allowed, but only on purpose: rewrite its golden with
+  `pnpm --filter @sorbet/design-system update:golden <preset>` in the PR that
+  means to change it. A golden that moves in a PR aimed at another theme is a
+  leak (usually a shared ramp): fix the change, not the golden.
 - **Layout owns spacing between components.** Atoms and molecules have no outer
   margins.
-- **Never inline a new `<svg>`** — glyphs live in `atoms/icons.tsx`. Charts are exempt,
-  and so is the status slot's glyph (see the sorbet-classes skill).
+- **Never inline a new `<svg>`** — glyphs live in `atoms/icons.tsx`. Charts are exempt.
 - Commit footer: `Co-Authored-By: Claude <noreply@anthropic.com>` — no model
   name; pinning one dates the convention and makes the history a record of which
   model was current rather than of what changed.
@@ -95,7 +94,7 @@ Package manager is **pnpm**, pinned by the root `packageManager` field
 
 ```
 pnpm build          # topological; includes the contrast and golden-file gates
-pnpm test           # check:contrast + check:client + test:golden + test:contrast + test:contracts + test:status
+pnpm test           # check:contrast + check:client + test:golden + test:contrast + test:contracts
 pnpm check:catalog  # README roster must list every export
 pnpm check:cli
 pnpm lint           # --max-warnings 0

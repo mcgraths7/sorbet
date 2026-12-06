@@ -18,7 +18,7 @@
     font-weight: fw(semibold);
     letter-spacing: ls(wider);
     text-transform: uppercase;
-    color: seam(text-caption);
+    color: clr(text-subtle);
 
     &:first-child {
       padding-block-start: space(1);
@@ -54,8 +54,6 @@
     &[aria-current="true"] {
       color: clr(primary-text);
       background-color: clr(primary-subtle);
-
-      @include selected-mark(start);
     }
 
     .sb-badge {
